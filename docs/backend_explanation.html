@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>RoadTwin-GAN Backend Codebase & Architecture Guide</title>
+<style>
+  @page {
+    size: A4;
+    margin: 16mm 15mm 16mm 15mm;
+    @bottom-right {
+      content: counter(page);
+    }
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #1e293b;
+    line-height: 1.55;
+    font-size: 10pt;
+    margin: 0;
+    padding: 0;
+  }
+  h1, h2, h3, h4 {
+    color: #0f172a;
+    font-weight: 700;
+    page-break-after: avoid;
+  }
+  h1 {
+    font-size: 20pt;
+    margin-bottom: 4px;
+    color: #1d4ed8;
+    border-bottom: 2px solid #2563eb;
+    padding-bottom: 5px;
+  }
+  .subtitle {
+    font-size: 11pt;
+    color: #475569;
+    margin-top: 0;
+    margin-bottom: 14px;
+    font-weight: 500;
+  }
+  .meta-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 8px 12px;
+    margin-bottom: 18px;
+    font-size: 9pt;
+  }
+  .meta-box table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .meta-box td {
+    padding: 3px 6px;
+  }
+  h2 {
+    font-size: 13pt;
+    margin-top: 18px;
+    margin-bottom: 8px;
+    color: #1e3a8a;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 4px;
+  }
+  h3 {
+    font-size: 11pt;
+    margin-top: 12px;
+    margin-bottom: 5px;
+    color: #0f172a;
+  }
+  p {
+    margin-top: 0;
+    margin-bottom: 8px;
+  }
+  ul, ol {
+    margin-top: 0;
+    margin-bottom: 8px;
+    padding-left: 20px;
+  }
+  li {
+    margin-bottom: 3px;
+  }
+  pre {
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 8px 10px;
+    border-radius: 5px;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 8pt;
+    line-height: 1.4;
+    overflow-x: auto;
+    page-break-inside: avoid;
+    margin: 6px 0 10px 0;
+  }
+  code {
+    font-family: "Consolas", "Courier New", monospace;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 1px 3px;
+    border-radius: 3px;
+    font-size: 8.5pt;
+  }
+  pre code {
+    background: transparent;
+    color: inherit;
+    padding: 0;
+  }
+  .kw { color: #f43f5e; font-weight: bold; }
+  .fn { color: #38bdf8; }
+  .str { color: #4ade80; }
+  .cm { color: #94a3b8; font-style: italic; }
+  .num { color: #fb923c; }
+  .cls { color: #a78bfa; font-weight: bold; }
+
+  .card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #2563eb;
+    border-radius: 4px;
+    padding: 8px 12px;
+    margin-bottom: 12px;
+    page-break-inside: avoid;
+  }
+  .card-title {
+    font-weight: 700;
+    color: #1e40af;
+    margin-bottom: 3px;
+    font-size: 10.5pt;
+  }
+  .card-folder {
+    font-size: 8pt;
+    color: #64748b;
+    margin-bottom: 6px;
+    font-family: "Consolas", monospace;
+  }
+  table.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0 12px 0;
+    font-size: 8.5pt;
+  }
+  table.data-table th, table.data-table td {
+    border: 1px solid #cbd5e1;
+    padding: 5px 8px;
+    text-align: left;
+  }
+  table.data-table th {
+    background: #f1f5f9;
+    color: #0f172a;
+    font-weight: 600;
+  }
+  table.data-table tr:nth-child(even) {
+    background: #f8fafc;
+  }
+  .page-break {
+    page-break-before: always;
+  }
+  .plot-img {
+    max-width: 90%;
+    display: block;
+    margin: 6px auto 10px auto;
+    border-radius: 4px;
+    border: 1px solid #cbd5e1;
+  }
+</style>
+</head>
+<body>
+
+<h1>RoadTwin-GAN: Backend Code & Architecture Guide</h1>
+<div class="subtitle">GAN-Based Synthetic Road Damage Augmentation for Improved Civic Infrastructure Monitoring</div>
+
+<div class="meta-box">
+  <table>
+    <tr>
+      <td><strong>Course:</strong> Societal Based Mini Project (<code>24CSE57</code>)</td>
+      <td><strong>Guide:</strong> Ms. Bhavya R</td>
+    </tr>
+    <tr>
+      <td><strong>Team Members:</strong> Fatima Banu (1NH24CS071) &amp; Fabiya M (1NH24CS070)</td>
+      <td><strong>Tech Stack:</strong> Python 3.12, PyTorch, OpenCV, Flask, scikit-learn</td>
+    </tr>
+    <tr>
+      <td><strong>GitHub Repository:</strong> <code>fatimabanu/RoadTwin-GAN</code></td>
+      <td><strong>Deployment Target:</strong> Render Web Service</td>
+    </tr>
+  </table>
+</div>
+
+<h2>1. System Architecture & Folder Layout</h2>
+<p>
+The backend is structured into three clean, production-grade layers: the <strong>Machine Learning &amp; Computer Vision Engine (<code>backend/ml/</code>)</strong>, the <strong>REST API &amp; Storage Layer (<code>backend/app.py</code>, <code>storage.py</code>)</strong>, and the <strong>Cloud Deployment Configs (<code>render.yaml</code>, <code>requirements.txt</code>)</strong>.
+</p>
+
+<pre>
+RoadTwin-GAN/
+├── <b>backend/</b>
+│   ├── <b>app.py</b>                  <span class="cm"># Flask REST API entry point with CORS and error handlers</span>
+│   ├── <b>config.py</b>               <span class="cm"># Central paths, class labels, and civic recommendations</span>
+│   ├── <b>storage.py</b>              <span class="cm"># SQLite storage for municipal damage reports</span>
+│   ├── <b>ml/</b>
+│   │   ├── <b>preprocessing.py</b>    <span class="cm"># OpenCV image decoding, texture metrics & bounding boxes</span>
+│   │   ├── <b>gan.py</b>              <span class="cm"># PyTorch Conditional DCGAN (Generator & Discriminator)</span>
+│   │   ├── <b>dataset_builder.py</b>  <span class="cm"># Curated dataset builder & GAN data augmentation</span>
+│   │   ├── <b>detector.py</b>         <span class="cm"># RoadDamageCNN classifier & visual inference analyzer</span>
+│   │   └── <b>evaluation.py</b>       <span class="cm"># Precision, Recall, F1 & Matplotlib plot generator</span>
+│   ├── <b>scripts/</b>
+│   │   ├── <b>prepare_data.py</b>     <span class="cm"># Builds train/test splits (supports real RDD datasets)</span>
+│   │   ├── <b>train_gan.py</b>        <span class="cm"># Trains cDCGAN and synthesizes minority road damages</span>
+│   │   ├── <b>train_detector.py</b>   <span class="cm"># Trains baseline vs. augmented CNNs & saves metrics</span>
+│   │   └── <b>run_pipeline.py</b>     <span class="cm"># Sequential runner for the full ML workflow</span>
+│   ├── <b>artifacts/</b>              <span class="cm"># Pre-trained weights, evaluation JSON, and plots</span>
+│   └── <b>tests/test_api.py</b>       <span class="cm"># Pytest test suite covering all API endpoints</span>
+├── <b>docs/API_CONTRACT.md</b>        <span class="cm"># Complete endpoint documentation for the frontend</span>
+└── <b>render.yaml</b>                 <span class="cm"># Render Blueprint for zero-friction cloud deployment</span>
+</pre>
+
+<div class="page-break"></div>
+
+<h2>2. Core Modules: Detailed Explanation &amp; Key Code</h2>
+
+<!-- MODULE 1: config.py -->
+<div class="card">
+  <div class="card-title">1. Global Settings &amp; Civic Rules</div>
+  <div class="card-folder">File: backend/config.py</div>
+  <p>
+    <strong>Role:</strong> Acts as the single source of truth for the entire backend. It configures the 3 damage categories (<code>normal</code>, <code>pothole</code>, <code>crack</code>), image dimensions (<code>64x64</code> for models, <code>192x192</code> for previews), directory paths, and official civic municipal recommendations for municipal maintenance teams.
+  </p>
+  <pre><code><span class="cm"># backend/config.py</span>
+CLASS_NAMES = (<span class="str">"normal"</span>, <span class="str">"pothole"</span>, <span class="str">"crack"</span>)
+IMAGE_SIZE = <span class="num">64</span>
+LATENT_DIM = <span class="num">64</span>
+
+RECOMMENDATIONS = {
+    <span class="str">"normal"</span>: {<span class="str">"None"</span>: <span class="str">"Road surface appears intact. Routine monitoring."</span>},
+    <span class="str">"pothole"</span>: {
+        <span class="str">"Low"</span>: <span class="str">"Minor depression. Schedule preventive cold-patch inspection."</span>,
+        <span class="str">"Moderate"</span>: <span class="str">"Clear pothole. Dispatch municipal patching crew within 7 days."</span>,
+        <span class="str">"High"</span>: <span class="str">"Severe hazard! Prioritize immediate barricade and hot-mix repair."</span>,
+    },
+    <span class="str">"crack"</span>: {
+        <span class="str">"Low"</span>: <span class="str">"Hairline crack. Monitor during next seasonal inspection."</span>,
+        <span class="str">"Moderate"</span>: <span class="str">"Pavement cracking. Schedule crack sealing to stop water ingress."</span>,
+        <span class="str">"High"</span>: <span class="str">"Extensive damage. Schedule resurfacing and structural evaluation."</span>,
+    },
+}</code></pre>
+</div>
+
+<!-- MODULE 2: preprocessing.py -->
+<div class="card">
+  <div class="card-title">2. Computer Vision &amp; Damage Localization</div>
+  <div class="card-folder">File: backend/ml/preprocessing.py</div>
+  <p>
+    <strong>Role:</strong> Converts uploaded image files (or Base64 strings from the frontend) into normalized PyTorch tensors, extracts OpenCV surface metrics (edge density, texture variance), and draws bounding boxes around potholes and cracks.
+  </p>
+  <ul>
+    <li><strong>Normalization:</strong> Scales pixel values to <code>[-1.0, 1.0]</code> required by the GAN <code>Tanh</code> output and CNN inputs.</li>
+    <li><strong>OpenCV Morphology:</strong> Uses morphological Black-Hat filters for thin crack fissures, and Otsu dark-depression thresholds for circular pothole craters.</li>
+  </ul>
+  <pre><code><span class="cm"># backend/ml/preprocessing.py</span>
+<span class="kw">def</span> <span class="fn">bgr_to_normalized_chw</span>(bgr_img: np.ndarray, image_size: int = <span class="num">64</span>) -&gt; np.ndarray:
+    <span class="str">"""Resize to 64x64, convert BGR to RGB, and scale to [-1, 1]."""</span>
+    resized = cv2.resize(bgr_img, (image_size, image_size), interpolation=cv2.INTER_AREA)
+    rgb = cv2.cvtColor(resized, cv2.COLOR_BGR2RGB).astype(np.float32)
+    normalized = (rgb / <span class="num">127.5</span>) - <span class="num">1.0</span>
+    <span class="kw">return</span> np.transpose(normalized, (<span class="num">2</span>, <span class="num">0</span>, <span class="num">1</span>))
+
+<span class="kw">def</span> <span class="fn">locate_damage_regions</span>(bgr_img, predicted_class, confidence):
+    <span class="str">"""Uses OpenCV contours to bound damaged zones &amp; draws visual overlay."""</span>
+    preview = cv2.resize(bgr_img, (<span class="num">256</span>, <span class="num">256</span>))
+    annotated = preview.copy()
+    contours = _find_damage_contours(cv2.cvtColor(preview, cv2.COLOR_BGR2GRAY), predicted_class)
+    boxes = []
+    <span class="kw">for</span> idx, cnt <span class="kw">in</span> enumerate(contours[:<span class="num">5</span>], start=<span class="num">1</span>):
+        x, y, w, h = cv2.boundingRect(cnt)
+        boxes.append({<span class="str">"id"</span>: idx, <span class="str">"x"</span>: x, <span class="str">"y"</span>: y, <span class="str">"width"</span>: w, <span class="str">"height"</span>: h})
+        cv2.rectangle(annotated, (x, y), (x + w, y + h), (<span class="num">0</span>, <span class="num">69</span>, <span class="num">255</span>), <span class="num">2</span>)
+    <span class="kw">return</span> boxes, affected_pct, annotated</code></pre>
+</div>
+
+<div class="page-break"></div>
+
+<!-- MODULE 3: gan.py -->
+<div class="card">
+  <div class="card-title">3. Conditional DCGAN (Deep Convolutional GAN)</div>
+  <div class="card-folder">File: backend/ml/gan.py</div>
+  <p>
+    <strong>Role:</strong> Generates synthetic road damage images on demand. Unlike a standard GAN that only produces random textures, this <strong>Conditional GAN</strong> accepts both a random noise vector <code>z</code> and a target <strong>class ID</strong> (0 = normal, 1 = pothole, 2 = crack), giving full control over what type of synthetic damage is generated.
+  </p>
+  <ul>
+    <li><strong>Generator:</strong> Embeds class labels, concatenates them with latent noise, and projects them through 4 transpose-convolution upsampling stages to synthesize a realistic <code>64x64</code> RGB road image.</li>
+    <li><strong>Discriminator:</strong> Concatenates the class embedding channel with the image and uses strided convolutions with LeakyReLU to determine if the sample is real or synthetic.</li>
+  </ul>
+  <pre><code><span class="cm"># backend/ml/gan.py</span>
+<span class="kw">class</span> <span class="cls">RoadConditionalGenerator</span>(nn.Module):
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, latent_dim=<span class="num">64</span>, num_classes=<span class="num">3</span>, embed_dim=<span class="num">16</span>, base_channels=<span class="num">48</span>):
+        super().__init__()
+        self.label_embedding = nn.Embedding(num_classes, embed_dim)
+        in_channels = latent_dim + embed_dim
+        self.net = nn.Sequential(
+            <span class="cm"># (in_channels, 1, 1) -&gt; (192, 4, 4)</span>
+            nn.ConvTranspose2d(in_channels, base_channels * <span class="num">4</span>, <span class="num">4</span>, <span class="num">1</span>, <span class="num">0</span>, bias=<span class="kw">False</span>),
+            nn.BatchNorm2d(base_channels * <span class="num">4</span>), nn.ReLU(<span class="kw">True</span>),
+            <span class="cm"># 4x4 -&gt; 8x8 -&gt; 16x16 -&gt; 32x32 -&gt; 64x64</span>
+            nn.ConvTranspose2d(base_channels * <span class="num">4</span>, base_channels * <span class="num">2</span>, <span class="num">4</span>, <span class="num">2</span>, <span class="num">1</span>, bias=<span class="kw">False</span>),
+            nn.BatchNorm2d(base_channels * <span class="num">2</span>), nn.ReLU(<span class="kw">True</span>),
+            nn.ConvTranspose2d(base_channels * <span class="num">2</span>, base_channels, <span class="num">4</span>, <span class="num">2</span>, <span class="num">1</span>, bias=<span class="kw">False</span>),
+            nn.BatchNorm2d(base_channels), nn.ReLU(<span class="kw">True</span>),
+            nn.ConvTranspose2d(base_channels, base_channels // <span class="num">2</span>, <span class="num">4</span>, <span class="num">2</span>, <span class="num">1</span>, bias=<span class="kw">False</span>),
+            nn.BatchNorm2d(base_channels // <span class="num">2</span>), nn.ReLU(<span class="kw">True</span>),
+            nn.ConvTranspose2d(base_channels // <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>, <span class="num">2</span>, <span class="num">1</span>, bias=<span class="kw">False</span>),
+            nn.Tanh(),  <span class="cm"># Outputs pixel values in [-1, 1]</span>
+        )
+
+    <span class="kw">def</span> <span class="fn">forward</span>(self, z, labels):
+        embed = self.label_embedding(labels)
+        x = torch.cat([z, embed], dim=<span class="num">1</span>).unsqueeze(-<span class="num">1</span>).unsqueeze(-<span class="num">1</span>)
+        <span class="kw">return</span> self.net(x)</code></pre>
+</div>
+
+<!-- MODULE 4: detector.py -->
+<div class="card">
+  <div class="card-title">4. RoadDamageCNN Classifier &amp; Severity Estimator</div>
+  <div class="card-folder">File: backend/ml/detector.py</div>
+  <p>
+    <strong>Role:</strong> Lightweight 3-block Convolutional Neural Network that classifies road images into <code>normal</code>, <code>pothole</code>, or <code>crack</code> in &lt;15ms on CPU. Computes municipal severity (Low, Moderate, High) and links the prediction with municipal repair recommendations.
+  </p>
+  <pre><code><span class="cm"># backend/ml/detector.py</span>
+<span class="kw">class</span> <span class="cls">RoadDamageCNN</span>(nn.Module):
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, num_classes=<span class="num">3</span>):
+        super().__init__()
+        self.features = nn.Sequential(
+            nn.Conv2d(<span class="num">3</span>, <span class="num">24</span>, kernel_size=<span class="num">3</span>, padding=<span class="num">1</span>), nn.BatchNorm2d(<span class="num">24</span>), nn.ReLU(), nn.MaxPool2d(<span class="num">2</span>),
+            nn.Conv2d(<span class="num">24</span>, <span class="num">48</span>, kernel_size=<span class="num">3</span>, padding=<span class="num">1</span>), nn.BatchNorm2d(<span class="num">48</span>), nn.ReLU(), nn.MaxPool2d(<span class="num">2</span>),
+            nn.Conv2d(<span class="num">48</span>, <span class="num">96</span>, kernel_size=<span class="num">3</span>, padding=<span class="num">1</span>), nn.BatchNorm2d(<span class="num">96</span>), nn.ReLU(),
+            nn.AdaptiveAvgPool2d((<span class="num">1</span>, <span class="num">1</span>)),
+        )
+        self.classifier = nn.Sequential(
+            nn.Flatten(),
+            nn.Linear(<span class="num">96</span>, <span class="num">64</span>), nn.ReLU(), nn.Dropout(<span class="num">0.25</span>),
+            nn.Linear(<span class="num">64</span>, num_classes),
+        )
+
+    <span class="kw">def</span> <span class="fn">forward</span>(self, x):
+        <span class="kw">return</span> self.classifier(self.features(x))</code></pre>
+</div>
+
+<div class="page-break"></div>
+
+<!-- MODULE 5: app.py -->
+<div class="card">
+  <div class="card-title">5. Flask REST API Server</div>
+  <div class="card-folder">File: backend/app.py</div>
+  <p>
+    <strong>Role:</strong> Serves the backend over HTTP. Exposes REST endpoints consumed by your friend's frontend. Features <strong>Flask-CORS</strong>, multipart image upload, Base64 JSON support, and SQLite civic report logging.
+  </p>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>HTTP Endpoint</th>
+        <th>Purpose / Action</th>
+        <th>Input Format</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>GET /api/health</code></td>
+        <td>Check server status and loaded models</td>
+        <td>None</td>
+      </tr>
+      <tr>
+        <td><code>POST /api/predict</code></td>
+        <td>Analyze road image (classifier + OpenCV box overlay)</td>
+        <td>Multipart <code>image</code> file OR JSON <code>image_base64</code></td>
+      </tr>
+      <tr>
+        <td><code>POST /api/gan/generate</code></td>
+        <td>Generate synthetic road damage images on demand</td>
+        <td>JSON: <code>{"damage_type": "pothole", "count": 4}</code></td>
+      </tr>
+      <tr>
+        <td><code>GET /api/gan/samples</code></td>
+        <td>Side-by-side gallery of real vs. GAN samples</td>
+        <td>Query param: <code>?damage_type=crack</code></td>
+      </tr>
+      <tr>
+        <td><code>GET /api/evaluation</code></td>
+        <td>Returns JSON comparative metrics before/after GAN</td>
+        <td>None</td>
+      </tr>
+      <tr>
+        <td><code>GET /api/evaluation/plots/&lt;filename&gt;</code></td>
+        <td>Serves Matplotlib PNG comparison plots</td>
+        <td>Filename (e.g. <code>metrics_comparison.png</code>)</td>
+      </tr>
+      <tr>
+        <td><code>GET / POST /api/civic-reports</code></td>
+        <td>Read &amp; create civic damage inspection logs</td>
+        <td>JSON payload with location, severity, etc.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <pre><code><span class="cm"># backend/app.py</span>
+<span class="kw">@app.post</span>(<span class="str">"/api/predict"</span>)
+<span class="kw">def</span> <span class="fn">predict</span>():
+    <span class="kw">if</span> request.files.get(<span class="str">"image"</span>):
+        bgr_img = decode_image_bytes(request.files[<span class="str">"image"</span>].read())
+    <span class="kw">else</span>:
+        bgr_img = decode_base64_image(request.json[<span class="str">"image_base64"</span>])
+
+    model_type = request.values.get(<span class="str">"model_type"</span>, <span class="str">"augmented"</span>)
+    model = detector_models[model_type]
+    analysis = analyze_road_image(bgr_img, model, model_type=model_type)
+
+    created_report = None
+    <span class="kw">if</span> request.values.get(<span class="str">"save_report"</span>) == <span class="str">"true"</span>:
+        created_report = store.create_report(
+            location=request.values.get(<span class="str">"location"</span>, <span class="str">"Main Road"</span>),
+            damage_type=analysis[<span class="str">"damage_type"</span>],
+            severity=analysis[<span class="str">"severity"</span>],
+            confidence=analysis[<span class="str">"confidence"</span>]
+        )
+    <span class="kw">return</span> jsonify({<span class="str">"status"</span>: <span class="str">"ok"</span>, <span class="str">"prediction"</span>: analysis, <span class="str">"civic_report"</span>: created_report})</code></pre>
+</div>
+
+<!-- MODULE 6: storage.py -->
+<div class="card">
+  <div class="card-title">6. SQLite Civic Report Store</div>
+  <div class="card-folder">File: backend/storage.py</div>
+  <p>
+    <strong>Role:</strong> Provides lightweight, zero-configuration persistence using Python's built-in <code>sqlite3</code> library. It stores civic road hazard reports with GPS location/street name, severity, confidence score, status (<code>Open</code>, <code>Scheduled</code>, <code>Resolved</code>), and timestamps.
+  </p>
+</div>
+
+<div class="page-break"></div>
+
+<h2>3. Experimental Results: Comparative Evaluation</h2>
+<p>
+Per the project synopsis requirement, we conducted an empirical evaluation comparing the detection model <strong>before synthetic augmentation</strong> (trained on scarce real samples) and <strong>after synthetic augmentation</strong> (augmented with RoadTwin-GAN images). Both models were tested on the exact same <strong>unseen, balanced real test set (135 images: 45 normal, 45 pothole, 45 crack)</strong>.
+</p>
+
+<table class="data-table">
+  <thead>
+    <tr>
+      <th>Evaluation Metric</th>
+      <th>Baseline (Scarce Real Data)</th>
+      <th>Augmented (Real + RoadTwin-GAN)</th>
+      <th>Absolute Improvement</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Overall Accuracy</strong></td>
+      <td>78.52%</td>
+      <td><strong>92.59%</strong></td>
+      <td><span style="color: #16a34a; font-weight: bold;">+14.07%</span></td>
+    </tr>
+    <tr>
+      <td><strong>Macro Precision</strong></td>
+      <td>86.94%</td>
+      <td><strong>93.67%</strong></td>
+      <td><span style="color: #16a34a; font-weight: bold;">+6.73%</span></td>
+    </tr>
+    <tr>
+      <td><strong>Macro Recall</strong></td>
+      <td>78.52%</td>
+      <td><strong>92.59%</strong></td>
+      <td><span style="color: #16a34a; font-weight: bold;">+14.07%</span></td>
+    </tr>
+    <tr>
+      <td><strong>Macro F1-Score</strong></td>
+      <td>78.28%</td>
+      <td><strong>92.64%</strong></td>
+      <td><span style="color: #16a34a; font-weight: bold;">+14.36%</span></td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>Metrics Comparison Chart</h3>
+<!-- METRICS_PLOT_PLACEHOLDER -->
+
+<h3>Confusion Matrix (Before vs. After Augmentation)</h3>
+<!-- CM_PLOT_PLACEHOLDER -->
+
+<div class="page-break"></div>
+
+<h2>4. Render Cloud Deployment Architecture</h2>
+<p>
+To ensure seamless deployment on Render's Free Tier (512 MB RAM limit), the repository includes an automated <strong>Render Blueprint (<code>render.yaml</code>)</strong>.
+</p>
+
+<div class="card">
+  <div class="card-title">Production Render Configuration</div>
+  <div class="card-folder">File: render.yaml</div>
+  <pre><code>services:
+  - type: web
+    name: roadtwin-gan-backend
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: >-
+      pip install --upgrade pip &&
+      pip install --index-url https://download.pytorch.org/whl/cpu torch torchvision &&
+      pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.4
+      - key: CORS_ORIGINS
+        value: "*"</code></pre>
+</div>
+
+<h3>Key Engineering Optimizations for Free Cloud Hosting:</h3>
+<ul>
+  <li><strong>CPU-Only PyTorch Index:</strong> Uses <code>https://download.pytorch.org/whl/cpu</code>, reducing build size from &gt;2.5 GB (CUDA) down to ~180 MB, preventing Render build timeouts.</li>
+  <li><strong>Single Worker, Multi-Threaded Gunicorn:</strong> <code>--workers 1 --threads 4</code> loads model weights into RAM exactly once, keeping runtime memory around ~220 MB (well below the 512 MB ceiling).</li>
+  <li><strong>Pre-Trained Artifacts Committed:</strong> Pre-trained PyTorch weights (<code>gan_generator.pt</code> ~2.5 MB, <code>detector_augmented.pt</code> ~247 KB) are checked into Git, allowing the Render service to boot in &lt;2 seconds without training on startup.</li>
+</ul>
+
+<h2>5. Summary for Viva / Project Presentation</h2>
+<ul>
+  <li><strong>Problem:</strong> Road damage data collection is expensive; real-world datasets suffer from class scarcity (few potholes/cracks compared to normal roads).</li>
+  <li><strong>Solution:</strong> A Conditional DCGAN that learns road texture features and synthesizes high-quality damage images to augment the dataset.</li>
+  <li><strong>Evaluation:</strong> Training a CNN on the augmented dataset boosted classification accuracy from <strong>78.5% to 92.6%</strong> and F1-score by <strong>+14.4%</strong>.</li>
+  <li><strong>Interface:</strong> Flask REST API with OpenCV damage contour localization and SQLite civic reporting ready to connect to any web or mobile frontend.</li>
+</ul>
+
+</body>
+</html>
