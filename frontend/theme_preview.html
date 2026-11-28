@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RoadTwin-GAN | Visual Pastel Theme Showcase</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       Visual Theme Definitions
+       ========================================================================== */
+    :root {
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font-sans); line-height: 1.5; transition: background-color 0.3s ease, color 0.3s ease; }
+
+    /* Theme 1: Frosted Ice & Slate (Default) */
+    body.theme-1 {
+      --bg-page: #EEF3F8;
+      --bg-card: #FFFFFF;
+      --bg-inner: #F8FAFC;
+      --border-color: #D8E2EC;
+      --text-main: #0F172A;
+      --text-sub: #64748B;
+      --accent: #0284C7;
+      --accent-soft: #E0F2FE;
+      --accent-border: #BAE6FD;
+      --badge-pending: #F59E0B;
+      --badge-pending-bg: #FEF3C7;
+      --badge-pending-border: #FDE68A;
+      --btn-bg: linear-gradient(135deg, #38BDF8, #0284C7);
+      --btn-text: #FFFFFF;
+      --shadow: 0 4px 12px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+
+    /* Theme 2: Soft Mint & Urban Sage */
+    body.theme-2 {
+      --bg-page: #F0F6F3;
+      --bg-card: #FFFFFF;
+      --bg-inner: #F6FAF7;
+      --border-color: #D2E3D8;
+      --text-main: #132E27;
+      --text-sub: #52796F;
+      --accent: #059669;
+      --accent-soft: #D1FAE5;
+      --accent-border: #A7F3D0;
+      --badge-pending: #D97706;
+      --badge-pending-bg: #FEF3C7;
+      --badge-pending-border: #FDE68A;
+      --btn-bg: linear-gradient(135deg, #34D399, #059669);
+      --btn-text: #FFFFFF;
+      --shadow: 0 4px 12px rgba(19, 46, 39, 0.05);
+    }
+
+    /* Theme 3: Lavender Mist & Lilac */
+    body.theme-3 {
+      --bg-page: #F4F3FA;
+      --bg-card: #FFFFFF;
+      --bg-inner: #FAF9FD;
+      --border-color: #E0DBEC;
+      --text-main: #1E1B2E;
+      --text-sub: #6B7280;
+      --accent: #7C3AED;
+      --accent-soft: #EDE9FE;
+      --accent-border: #DDD6FE;
+      --badge-pending: #D97706;
+      --badge-pending-bg: #FEF3C7;
+      --badge-pending-border: #FDE68A;
+      --btn-bg: linear-gradient(135deg, #A78BFA, #7C3AED);
+      --btn-text: #FFFFFF;
+      --shadow: 0 4px 12px rgba(30, 27, 46, 0.06);
+    }
+
+    /* Theme 4: Pastel Ambient Dark */
+    body.theme-4 {
+      --bg-page: #121624;
+      --bg-card: #1A2134;
+      --bg-inner: #0F1420;
+      --border-color: #283552;
+      --text-main: #F8FAFC;
+      --text-sub: #94A3B8;
+      --accent: #38BDF8;
+      --accent-soft: rgba(56, 189, 248, 0.15);
+      --accent-border: rgba(56, 189, 248, 0.35);
+      --badge-pending: #FBBF24;
+      --badge-pending-bg: rgba(245, 158, 11, 0.15);
+      --badge-pending-border: rgba(245, 158, 11, 0.35);
+      --btn-bg: linear-gradient(135deg, #38BDF8, #6366F1);
+      --btn-text: #FFFFFF;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Theme 5: Warm Sand & Travertine */
+    body.theme-5 {
+      --bg-page: #F8F6F0;
+      --bg-card: #FFFFFF;
+      --bg-inner: #FCFAF6;
+      --border-color: #E5E0D8;
+      --text-main: #292524;
+      --text-sub: #78716C;
+      --accent: #D97706;
+      --accent-soft: #FEF3C7;
+      --accent-border: #FDE68A;
+      --badge-pending: #EA580C;
+      --badge-pending-bg: #FFEDD5;
+      --badge-pending-border: #FED7AA;
+      --btn-bg: linear-gradient(135deg, #FB923C, #D97706);
+      --btn-text: #FFFFFF;
+      --shadow: 0 4px 12px rgba(41, 37, 36, 0.05);
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-bottom: 3rem;
+    }
+
+    /* Navigation & Theme Switcher Bar */
+    .top-controller-bar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid #CBD5E1;
+      padding: 0.75rem 1.5rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    body.theme-4 .top-controller-bar {
+      background: rgba(18, 22, 36, 0.88);
+      border-bottom-color: #283552;
+    }
+
+    .controller-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .controller-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .theme-nav-pills {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .theme-pill-btn {
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.4rem 0.85rem;
+      border-radius: 9999px;
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      color: #334155;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.2s ease;
+    }
+    body.theme-4 .theme-pill-btn {
+      background: #1A2134;
+      border-color: #283552;
+      color: #CBD5E1;
+    }
+    .theme-pill-btn:hover {
+      transform: translateY(-1px);
+    }
+    .theme-pill-btn.active {
+      background: #0284C7;
+      color: #FFFFFF;
+      border-color: #0284C7;
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.35);
+    }
+
+    /* Main Dashboard Layout */
+    .app-header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-color);
+      padding: 1rem 1.5rem;
+      margin-bottom: 2rem;
+      box-shadow: var(--shadow);
+    }
+    .header-content {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+    .brand-icon {
+      font-size: 1.8rem;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-inner);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+    }
+    .brand-text h1 {
+      font-size: 1.3rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .brand-text p {
+      font-size: 0.8rem;
+      color: var(--text-sub);
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.35rem 0.85rem;
+      border-radius: 9999px;
+      background: var(--bg-inner);
+      border: 1px solid var(--border-color);
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10B981;
+      box-shadow: 0 0 8px #10B981;
+    }
+
+    /* Dashboard Grid */
+    .main-wrap {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 1.75rem;
+    }
+    @media (max-width: 1080px) {
+      .main-wrap { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+    .card-desc {
+      font-size: 0.8rem;
+      color: var(--text-sub);
+      margin-bottom: 1.25rem;
+    }
+
+    /* Upload Box & Drop Zone */
+    .drop-zone {
+      border: 2px dashed var(--border-color);
+      border-radius: 12px;
+      padding: 1.75rem 1rem;
+      text-align: center;
+      background: var(--bg-inner);
+      margin-bottom: 1rem;
+    }
+    .drop-icon {
+      font-size: 2.2rem;
+      margin-bottom: 0.5rem;
+    }
+    .drop-text {
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .drop-sub {
+      font-size: 0.75rem;
+      color: var(--text-sub);
+      margin-top: 0.25rem;
+    }
+    .btn-action {
+      width: 100%;
+      padding: 0.75rem;
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.9rem;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+    /* Notice Warning Banner */
+    .notice-banner {
+      display: flex;
+      gap: 0.75rem;
+      padding: 1rem;
+      background: var(--badge-pending-bg);
+      border: 1px solid var(--badge-pending-border);
+      border-radius: 10px;
+      margin-bottom: 1.5rem;
+    }
+    .notice-banner h4 {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--badge-pending);
+    }
+    .notice-banner p {
+      font-size: 0.78rem;
+      color: var(--text-sub);
+      margin-top: 0.15rem;
+    }
+
+    /* Metric Summary Grid */
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    @media (max-width: 700px) {
+      .metrics-row { grid-template-columns: 1fr; }
+    }
+    .metric-box {
+      background: var(--bg-inner);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 1rem;
+    }
+    .metric-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--text-sub);
+    }
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin: 0.35rem 0;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+    .pending-pill {
+      font-size: 0.65rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      padding: 0.2rem 0.5rem;
+      border-radius: 9999px;
+      background: var(--badge-pending-bg);
+      color: var(--badge-pending);
+      border: 1px solid var(--badge-pending-border);
+    }
+
+    /* Comparison Section */
+    .section-title-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.75rem;
+    }
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    @media (max-width: 650px) {
+      .comparison-grid { grid-template-columns: 1fr; }
+    }
+
+    .pane {
+      background: var(--bg-inner);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .pane-header {
+      padding: 0.6rem 0.85rem;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .pane-viewport {
+      height: 180px;
+      background: #1E293B;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .pane-footer {
+      padding: 0.4rem 0.85rem;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border-color);
+      font-size: 0.7rem;
+      font-family: var(--font-mono);
+      color: var(--text-sub);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Simulated Road Asphalt Graphics (SVGs) */
+    .road-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Metadata Bar */
+    .meta-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.75rem;
+      background: var(--bg-inner);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 0.85rem;
+      margin-bottom: 1.5rem;
+    }
+    @media (max-width: 700px) {
+      .meta-bar { grid-template-columns: repeat(2, 1fr); }
+    }
+    .meta-item {
+      display: flex;
+      flex-direction: column;
+    }
+    .meta-k { font-size: 0.68rem; text-transform: uppercase; color: var(--text-sub); }
+    .meta-v { font-family: var(--font-mono); font-size: 1.1rem; font-weight: 700; color: var(--accent); }
+
+    /* Theme Details Box */
+    .theme-info-box {
+      margin-top: 1.5rem;
+      padding: 1.25rem;
+      background: var(--bg-inner);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+    }
+    .theme-swatches {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .swatch-item {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.75rem;
+      font-family: var(--font-mono);
+    }
+    .swatch-chip {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+    }
+  </style>
+</head>
+<body class="theme-1">
+
+  <!-- Top Controller Bar to Switch Themes Live -->
+  <aside class="top-controller-bar">
+    <div class="controller-container">
+      <div class="controller-title">
+        <span>🎨 Select Pastel Palette to Preview:</span>
+      </div>
+      <div class="theme-nav-pills">
+        <button class="theme-pill-btn active" onclick="applyTheme(1, this)">
+          <span>🧊</span> 1. Frosted Ice & Slate
+        </button>
+        <button class="theme-pill-btn" onclick="applyTheme(2, this)">
+          <span>🌿</span> 2. Soft Mint & Sage
+        </button>
+        <button class="theme-pill-btn" onclick="applyTheme(3, this)">
+          <span>🔮</span> 3. Lavender Mist
+        </button>
+        <button class="theme-pill-btn" onclick="applyTheme(4, this)">
+          <span>🌌</span> 4. Pastel Ambient Dark
+        </button>
+        <button class="theme-pill-btn" onclick="applyTheme(5, this)">
+          <span>🏜️</span> 5. Warm Sand
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Application Header -->
+  <header class="app-header">
+    <div class="header-content">
+      <div class="brand-group">
+        <div class="brand-icon">🛣️</div>
+        <div class="brand-text">
+          <h1>RoadTwin-GAN</h1>
+          <p>AI-Driven Road Surface Digital Twin & Quality Inspection</p>
+        </div>
+      </div>
+      <div class="status-badge">
+        <span class="status-dot"></span>
+        <span>Backend Online (v0.1.0)</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Dashboard Workspace -->
+  <main class="main-wrap">
+
+    <!-- Left Column: Upload Simulation -->
+    <aside class="card">
+      <h2 class="card-title">1. Upload Road Surface Image</h2>
+      <p class="card-desc">Select or drag & drop a road inspection photograph.</p>
+
+      <div class="drop-zone">
+        <div class="drop-icon">📷</div>
+        <div class="drop-text">inspection_capture_01.jpg</div>
+        <div class="drop-sub">1920 × 1080 px &bull; 342.15 KB (Verified)</div>
+      </div>
+
+      <button class="btn-action">Upload & Inspect</button>
+
+      <div class="theme-info-box">
+        <strong id="themeName" style="font-size: 0.9rem;">Option 1: Frosted Ice & Slate</strong>
+        <p id="themeDesc" style="font-size: 0.78rem; color: var(--text-sub); margin-top: 0.25rem;">
+          Clean, high-contrast academic lab aesthetic. The light frosted ice background ensures dark asphalt roads pop with crystal clarity.
+        </p>
+        <div class="theme-swatches" id="swatchList">
+          <div class="swatch-item"><span class="swatch-chip" style="background:#EEF3F8;"></span>#EEF3F8</div>
+          <div class="swatch-item"><span class="swatch-chip" style="background:#FFFFFF;"></span>#FFFFFF</div>
+          <div class="swatch-item"><span class="swatch-chip" style="background:#7DD3FC;"></span>#7DD3FC</div>
+          <div class="swatch-item"><span class="swatch-chip" style="background:#0F172A;"></span>#0F172A</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Column: Results & Comparisons -->
+    <section class="card">
+      <h2 class="card-title">2. Analysis & Digital Twin Results</h2>
+      <p class="card-desc">Visual inspection output, defect detection metrics, and synthetic GAN digital twin.</p>
+
+      <!-- Pending Model Notice Banner -->
+      <div class="notice-banner">
+        <span style="font-size: 1.25rem;">⚠️</span>
+        <div>
+          <h4>Model Status: Pending Integration</h4>
+          <p>Real PyTorch GAN models will be integrated in upcoming milestones. No fake AI predictions are displayed.</p>
+        </div>
+      </div>
+
+      <!-- Defect Metrics Row -->
+      <div class="metrics-row">
+        <div class="metric-box">
+          <div class="metric-top"><span>Potholes Detected</span><span>🕳️</span></div>
+          <div class="metric-val"><span>--</span><span class="pending-pill">Pending</span></div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-top"><span>Cracks Detected</span><span>⚡</span></div>
+          <div class="metric-val"><span>--</span><span class="pending-pill">Pending</span></div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-top"><span>Total Detected Defects</span><span>🎯</span></div>
+          <div class="metric-val"><span>--</span><span class="pending-pill">Pending</span></div>
+        </div>
+      </div>
+
+      <!-- Comparison Section 1: Original vs Synthetic GAN -->
+      <div class="section-title-wrap">
+        <h3 class="section-title">Digital Twin Surface Generation (RoadTwin-GAN)</h3>
+        <span class="pending-pill">PyTorch GAN Pending</span>
+      </div>
+      <div class="comparison-grid">
+        
+        <!-- Left: Original Road Surface (Realistic Vector Mockup) -->
+        <div class="pane">
+          <div class="pane-header">
+            <span>Original Road Surface (Input)</span>
+            <span style="opacity: 0.7;">Raw Sensor Capture</span>
+          </div>
+          <div class="pane-viewport">
+            <svg class="road-svg" viewBox="0 0 300 180" preserveAspectRatio="none">
+              <!-- Asphalt base -->
+              <rect width="300" height="180" fill="#2d3748"/>
+              <!-- Asphalt speckles/texture -->
+              <circle cx="40" cy="30" r="1.5" fill="#4a5568"/>
+              <circle cx="85" cy="70" r="2" fill="#1a202c"/>
+              <circle cx="210" cy="40" r="2" fill="#4a5568"/>
+              <circle cx="270" cy="110" r="1.5" fill="#1a202c"/>
+              <!-- Yellow center dashed lane markings -->
+              <line x1="150" y1="10" x2="150" y2="45" stroke="#f6e05e" stroke-width="5" stroke-linecap="round"/>
+              <line x1="150" y1="70" x2="150" y2="105" stroke="#f6e05e" stroke-width="5" stroke-linecap="round"/>
+              <line x1="150" y1="130" x2="150" y2="165" stroke="#f6e05e" stroke-width="5" stroke-linecap="round"/>
+              <!-- Road Pothole Cavity -->
+              <ellipse cx="80" cy="95" rx="30" ry="20" fill="#1a202c"/>
+              <ellipse cx="80" cy="95" rx="24" ry="15" fill="#0f172a"/>
+              <!-- Real Asphalt Crack fissure -->
+              <path d="M190 35 L 205 65 L 198 90 L 220 120 L 235 150" stroke="#1a202c" stroke-width="3" fill="none"/>
+              <path d="M205 65 L 225 75" stroke="#1a202c" stroke-width="2" fill="none"/>
+            </svg>
+          </div>
+          <div class="pane-footer">
+            <span>Domain: Physical Road</span>
+            <span>Camera #1 Capture</span>
+          </div>
+        </div>
+
+        <!-- Right: Synthetic GAN Digital Twin -->
+        <div class="pane">
+          <div class="pane-header">
+            <span>Synthetic Digital Twin (RoadTwin-GAN)</span>
+            <span class="pending-pill">GAN Model Pending</span>
+          </div>
+          <div class="pane-viewport">
+            <svg class="road-svg" viewBox="0 0 300 180" preserveAspectRatio="none">
+              <!-- Digital Twin Reconstructed Asphalt -->
+              <rect width="300" height="180" fill="#171923"/>
+              <!-- 3D Elevation / Surface Mesh Contours -->
+              <line x1="0" y1="36" x2="300" y2="36" stroke="rgba(56,189,248,0.25)" stroke-width="1"/>
+              <line x1="0" y1="72" x2="300" y2="72" stroke="rgba(56,189,248,0.25)" stroke-width="1"/>
+              <line x1="0" y1="108" x2="300" y2="108" stroke="rgba(56,189,248,0.25)" stroke-width="1"/>
+              <line x1="0" y1="144" x2="300" y2="144" stroke="rgba(56,189,248,0.25)" stroke-width="1"/>
+              <line x1="60" y1="0" x2="60" y2="180" stroke="rgba(56,189,248,0.25)" stroke-width="1"/>
+              <line x1="120" y1="0" x2="120" y2="180" stroke="rgba(56,189,248,0.25)" stroke-width="1"/>
+              <line x1="180" y1="0" x2="180" y2="180" stroke="rgba(56,189,248,0.25)" stroke-width="1"/>
+              <line x1="240" y1="0" x2="240" y2="180" stroke="rgba(56,189,248,0.25)" stroke-width="1"/>
+              <!-- Synthetic Defect Mask: Pothole (Red Overlay) -->
+              <ellipse cx="80" cy="95" rx="30" ry="20" fill="rgba(239,68,68,0.35)" stroke="#ef4444" stroke-width="2.5"/>
+              <text x="62" y="99" fill="#ffffff" font-size="10" font-weight="bold" font-family="sans-serif">POTHOLE</text>
+              <!-- Synthetic Defect Mask: Crack (Amber Overlay) -->
+              <path d="M190 35 L 205 65 L 198 90 L 220 120 L 235 150" stroke="#f59e0b" stroke-width="4" fill="none" stroke-dasharray="4,2"/>
+              <text x="215" y="85" fill="#fef08a" font-size="10" font-weight="bold" font-family="sans-serif">CRACK</text>
+            </svg>
+          </div>
+          <div class="pane-footer">
+            <span>Latent Space: 512-D</span>
+            <span>PyTorch Tensor</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- OpenCV Metadata Bar -->
+      <div class="meta-bar">
+        <div class="meta-item"><span class="meta-k">Width</span><span class="meta-v">1920 px</span></div>
+        <div class="meta-item"><span class="meta-k">Height</span><span class="meta-v">1080 px</span></div>
+        <div class="meta-item"><span class="meta-k">Channels</span><span class="meta-v">3 (BGR)</span></div>
+        <div class="meta-item"><span class="meta-k">Validated Size</span><span class="meta-v">342.15 KB</span></div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <script>
+    const themeMetadata = {
+      1: {
+        name: "Option 1: Frosted Ice & Slate",
+        desc: "Clean, high-contrast academic lab aesthetic. The soft ice-blue background ensures dark asphalt roads pop with crystal clarity.",
+        swatches: ["#EEF3F8", "#FFFFFF", "#7DD3FC", "#0F172A"]
+      },
+      2: {
+        name: "Option 2: Soft Mint & Urban Sage",
+        desc: "Civil & smart city infrastructure theme. Calming spearmint background with crisp porcelain panels and organic green accents.",
+        swatches: ["#F0F6F3", "#FFFFFF", "#A7F3D0", "#132E27"]
+      },
+      3: {
+        name: "Option 3: Lavender Mist & Lilac",
+        desc: "Modern generative AI aesthetic. Elegant lavender mist with soft lilac accents and high-contrast typography.",
+        swatches: ["#F4F3FA", "#FFFFFF", "#DDD6FE", "#1E1B2E"]
+      },
+      4: {
+        name: "Option 4: Pastel Ambient Dark",
+        desc: "Soft futuristic dark theme. Muted velvet navy background illuminated by soft pastel cyan and rose glows for low-glare presentations.",
+        swatches: ["#121624", "#1A2134", "#7DD3FC", "#F8FAFC"]
+      },
+      5: {
+        name: "Option 5: Warm Sand & Travertine",
+        desc: "Natural pavement & material engineering theme. Warm linen background with limestone borders and peach accents.",
+        swatches: ["#F8F6F0", "#FFFFFF", "#FDBA74", "#292524"]
+      }
+    };
+
+    function applyTheme(num, btn) {
+      document.body.className = `theme-${num}`;
+      document.querySelectorAll('.theme-pill-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      const info = themeMetadata[num];
+      document.getElementById('themeName').textContent = info.name;
+      document.getElementById('themeDesc').textContent = info.desc;
+
+      const swatchList = document.getElementById('swatchList');
+      swatchList.innerHTML = info.swatches.map(hex => `
+        <div class="swatch-item"><span class="swatch-chip" style="background:${hex};"></span>${hex}</div>
+      `).join('');
+    }
+  </script>
+</body>
+</html>
