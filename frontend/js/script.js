@@ -221,9 +221,14 @@ if (uploadBtn) {
       const data = await response.json();
 
       if (response.ok && data.status === 'success') {
+        const pred = data.prediction || {};
+        const dmgType = (pred.damage_type || 'normal').toLowerCase();
+        const confPct = ((pred.confidence || 0) * 100).toFixed(1);
+        const severity = pred.severity || 'None';
+
         showAlert(
           'success',
-          `✔️ Image validated by OpenCV! Note: Actual GAN & Defect models are pending integration.`
+          `✅ AI Inspection Complete! Surface classified as ${dmgType.toUpperCase()} (${confPct}%) with ${severity} severity.`
         );
 
         // Display OpenCV image metadata
@@ -233,12 +238,121 @@ if (uploadBtn) {
         if (metaSize) metaSize.textContent = `${data.file_info.size_kb} KB`;
         if (metadataSection) metadataSection.style.display = 'block';
 
+        // 1. Synthesize real PyTorch GAN Digital Twin for Slider
+        try {
+          const ganRes = await fetch(`${BACKEND_BASE_URL}/api/gan/generate`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ damage_type: dmgType, count: 1 })
+          });
+          if (ganRes.ok) {
+            const ganData = await ganRes.json();
+            if (ganData.images && ganData.images[0]) {
+              const ganSliderImg = document.getElementById('ganSliderImg');
+              const twinPlaceholder = document.getElementById('twinPlaceholder');
+              const twinBanner = document.getElementById('twinWarningBanner');
+              const twinTitle = document.getElementById('twinWarningTitle');
+              const twinText = document.getElementById('twinWarningText');
+              const twinIcon = document.getElementById('twinWarningIcon');
+
+              if (ganSliderImg) {
+                ganSliderImg.src = ganData.images[0].image_base64;
+                ganSliderImg.style.display = 'block';
+              }
+              if (twinPlaceholder) twinPlaceholder.style.display = 'none';
+
+              if (twinBanner) {
+                twinBanner.style.borderColor = '#10B981';
+                twinBanner.style.background = 'rgba(16, 185, 129, 0.08)';
+              }
+              if (twinIcon) twinIcon.textContent = '✨';
+              if (twinTitle) {
+                twinTitle.textContent = `Digital Twin Active: ${dmgType.toUpperCase()}`;
+                twinTitle.style.color = '#059669';
+              }
+              if (twinText) {
+                twinText.textContent = `PyTorch cDCGAN synthesized matching road surface (${ganData.images[0].width}x${ganData.images[0].height}px). Drag slider to compare with original photo.`;
+              }
+            }
+          }
+        } catch (ganErr) {
+          console.warn('GAN generation call:', ganErr);
+        }
+
+        // 2. Populate Defect Detection tab with real OpenCV bounding boxes
+        const detAnnotated = document.getElementById('detectionAnnotatedImg');
+        const emptyDet = document.getElementById('emptyDetPlaceholder');
+        if (pred.annotated_image_base64 && detAnnotated) {
+          detAnnotated.src = pred.annotated_image_base64;
+          detAnnotated.style.display = 'block';
+          if (emptyDet) emptyDet.style.display = 'none';
+        }
+
+        const statPotholes = document.getElementById('statPotholes');
+        const statCracks = document.getElementById('statCracks');
+        const statTotal = document.getElementById('statTotalDefects');
+        const badgePotholes = document.getElementById('badgePotholes');
+        const badgeCracks = document.getElementById('badgeCracks');
+        const badgeTotal = document.getElementById('badgeTotalDefects');
+        const labelConfidence = document.getElementById('labelConfidence');
+
+        if (labelConfidence) labelConfidence.textContent = `${confPct}%`;
+
+        if (dmgType === 'pothole') {
+          if (statPotholes) statPotholes.textContent = '1';
+          if (statCracks) statCracks.textContent = '0';
+          if (statTotal) statTotal.textContent = '1';
+          if (badgePotholes) { badgePotholes.textContent = `${severity} Hazard`; badgePotholes.className = 'badge-online'; }
+          if (badgeCracks) { badgeCracks.textContent = 'None'; badgeCracks.className = 'badge-pending'; }
+          if (badgeTotal) { badgeTotal.textContent = '1 Distress'; badgeTotal.className = 'badge-online'; }
+        } else if (dmgType === 'crack') {
+          if (statPotholes) statPotholes.textContent = '0';
+          if (statCracks) statCracks.textContent = '1';
+          if (statTotal) statTotal.textContent = '1';
+          if (badgePotholes) { badgePotholes.textContent = 'None'; badgePotholes.className = 'badge-pending'; }
+          if (badgeCracks) { badgeCracks.textContent = `${severity} Pavement`; badgeCracks.className = 'badge-online'; }
+          if (badgeTotal) { badgeTotal.textContent = '1 Distress'; badgeTotal.className = 'badge-online'; }
+        } else {
+          if (statPotholes) statPotholes.textContent = '0';
+          if (statCracks) statCracks.textContent = '0';
+          if (statTotal) statTotal.textContent = '0';
+          if (badgePotholes) { badgePotholes.textContent = 'Clear'; badgePotholes.className = 'badge-pending'; }
+          if (badgeCracks) { badgeCracks.textContent = 'Clear'; badgeCracks.className = 'badge-pending'; }
+          if (badgeTotal) { badgeTotal.textContent = '0 Distress'; badgeTotal.className = 'badge-pending'; }
+        }
+
+        // 3. Populate Defect Table with real coordinates & severity
+        const defectTableBody = document.getElementById('defectTableBody');
+        if (defectTableBody) {
+          const boxes = pred.bounding_boxes || [];
+          if (boxes.length > 0) {
+            defectTableBody.innerHTML = boxes.map(b => `
+              <tr>
+                <td class="font-mono">#DEF-${b.id}</td>
+                <td><strong style="text-transform:capitalize;">${b.label || dmgType}</strong></td>
+                <td class="font-mono">${confPct}%</td>
+                <td class="font-mono">[x:${b.x}, y:${b.y}, w:${b.width}, h:${b.height}]</td>
+                <td><span class="badge-online" style="background:${severity === 'High' ? '#DC2626' : '#D97706'}; color:white; font-size:0.75rem; padding:2px 8px; border-radius:4px;">${severity}</span></td>
+              </tr>
+            `).join('');
+          } else {
+            defectTableBody.innerHTML = `
+              <tr>
+                <td colspan="5" style="text-align:center; padding:1.25rem; color:#059669; font-weight:600;">
+                  ✅ No structural pavement anomalies detected. Road surface is normal/intact.
+                </td>
+              </tr>
+            `;
+          }
+        }
+
         // Update workflow stepper active state
         const step2 = document.getElementById('workflowStep2');
         if (step2) step2.classList.add('active');
+        const step3 = document.getElementById('workflowStep3');
+        if (step3) step3.classList.add('active');
 
         console.info('Backend Response:', data);
-        console.info('AI Integration Status:', data.ai_integration.message);
       } else {
         showAlert('error', `❌ Upload Failed: ${data.message || 'Unknown error occurred.'}`);
       }
@@ -280,11 +394,41 @@ function resetAll() {
     if (emptyRaw) emptyRaw.style.display = 'flex';
   }
 
+  const ganSliderImg = document.getElementById('ganSliderImg');
+  const twinPlaceholder = document.getElementById('twinPlaceholder');
+  if (ganSliderImg) {
+    ganSliderImg.src = '';
+    ganSliderImg.style.display = 'none';
+  }
+  if (twinPlaceholder) twinPlaceholder.style.display = 'flex';
+
+  const twinBanner = document.getElementById('twinWarningBanner');
+  const twinTitle = document.getElementById('twinWarningTitle');
+  const twinText = document.getElementById('twinWarningText');
+  const twinIcon = document.getElementById('twinWarningIcon');
+  if (twinBanner) {
+    twinBanner.style.borderColor = 'var(--border-strong)';
+    twinBanner.style.background = 'var(--surface-sunken)';
+  }
+  if (twinIcon) twinIcon.textContent = 'ℹ️';
+  if (twinTitle) {
+    twinTitle.textContent = 'Model Status: Ready for Inspection';
+    twinTitle.style.color = 'var(--text-main)';
+  }
+  if (twinText) {
+    twinText.textContent = 'Upload a road surface photo and click "Upload & Inspect" to synthesize a real-time PyTorch cDCGAN digital twin.';
+  }
+
   if (detectionRawImg) {
     detectionRawImg.src = '';
     detectionRawImg.style.display = 'none';
     const emptyDet = document.getElementById('emptyDetPlaceholder');
     if (emptyDet) emptyDet.style.display = 'flex';
+  }
+  const detAnnotated = document.getElementById('detectionAnnotatedImg');
+  if (detAnnotated) {
+    detAnnotated.src = '';
+    detAnnotated.style.display = 'none';
   }
 }
 
@@ -324,11 +468,10 @@ function hideAlert() {
 // 5. Before / After Slider Interaction
 // ==========================================================================
 
-if (sliderRange && sliderLayerAfter && sliderHandle) {
+if (sliderRange && sliderLayerAfter) {
   sliderRange.addEventListener('input', (e) => {
     const val = e.target.value;
     sliderLayerAfter.style.width = `${val}%`;
-    sliderHandle.style.right = `${100 - val}%`;
   });
 }
 

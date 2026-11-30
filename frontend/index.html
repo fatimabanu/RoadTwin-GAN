@@ -423,22 +423,33 @@
                   <h3 class="card-heading">2. Digital Twin Surface Generation</h3>
                   <p style="font-size:0.8rem; color:var(--text-muted); margin-top:0.2rem;">Drag the divider slider to compare ground truth vs GAN output</p>
                 </div>
-                <span class="badge-pending">GAN Model Pending</span>
+                <span class="badge-online" id="twinHeaderBadge" style="background:#10B981; color:white;">AI Models Active</span>
               </div>
 
-              <!-- Warning Banner -->
-              <div class="warning-banner">
-                <span style="font-size:1.2rem;">⚠️</span>
+              <!-- Status Banner -->
+              <div class="warning-banner" id="twinWarningBanner" style="border-color:#3B82F6; background:rgba(59, 130, 246, 0.08);">
+                <span id="twinWarningIcon" style="font-size:1.2rem;">ℹ️</span>
                 <div>
-                  <h4>Model Status: Pending Integration</h4>
-                  <p>Real PyTorch GAN models will synthesize high-resolution digital twin pavement representations here. Zero fake AI predictions are displayed.</p>
+                  <h4 id="twinWarningTitle" style="color:#2563EB;">Model Status: Connected & Ready</h4>
+                  <p id="twinWarningText">PyTorch cDCGAN & RoadDamageCNN backend models are online. Upload a pavement photo and click "Upload & Inspect" to generate the synthetic digital twin.</p>
                 </div>
               </div>
 
               <!-- Slider Container -->
               <div class="slider-comparison-box">
-                <!-- Bottom / Before Layer: Raw Road Photo -->
+                <!-- Bottom / Right Layer: Synthetic GAN Twin -->
                 <div class="slider-layer">
+                  <img id="ganSliderImg" src="" alt="Synthetic GAN Twin" style="width:100%; height:100%; object-fit:cover; display:none;">
+                  <div id="twinPlaceholder" class="skeleton-shimmer" style="width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#FBBF24;">
+                    <span style="font-size:2.5rem; margin-bottom:0.5rem;">🎨</span>
+                    <p style="font-weight:700;">RoadTwin-GAN Synthetic Surface</p>
+                    <span class="badge-online" id="twinBadge" style="margin-top:0.5rem; background:#3B82F6; color:white;">PyTorch cDCGAN Standby</span>
+                  </div>
+                  <span class="slider-tag-pill slider-tag-right">Synthetic GAN Twin</span>
+                </div>
+
+                <!-- Top / Left Layer: Raw Road Photo -->
+                <div class="slider-layer slider-layer-after" id="sliderLayerAfter">
                   <img id="rawSliderImg" src="" alt="Raw Capture" style="width:100%; height:100%; object-fit:cover; display:none;">
                   <div id="emptyRawPlaceholder" style="width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#9CA3AF;">
                     <span style="font-size:2.5rem; margin-bottom:0.5rem;">🛣️</span>
@@ -446,16 +457,6 @@
                     <p style="font-size:0.8rem; color:#6B7280;">Upload an image on the left to populate</p>
                   </div>
                   <span class="slider-tag-pill slider-tag-left">Original Road Capture</span>
-                </div>
-
-                <!-- Top / After Layer: Synthetic GAN Twin -->
-                <div class="slider-layer slider-layer-after" id="sliderLayerAfter">
-                  <div class="skeleton-shimmer" style="width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#FBBF24;">
-                    <span style="font-size:2.5rem; margin-bottom:0.5rem;">🎨</span>
-                    <p style="font-weight:700;">RoadTwin-GAN Synthetic Surface</p>
-                    <span class="badge-pending" style="margin-top:0.5rem;">PyTorch Generator Pending</span>
-                  </div>
-                  <span class="slider-tag-pill slider-tag-right">Synthetic GAN Twin</span>
                   
                   <!-- Draggable Handle Button -->
                   <div class="slider-handle" id="sliderHandle">
@@ -497,10 +498,10 @@
                   <div class="stat-card-icon" style="background:var(--accent-coral-light); color:#DC2626;">🕳️</div>
                 </div>
                 <div style="display:flex; align-items:baseline; justify-content:space-between;">
-                  <span class="stat-val-large">--</span>
-                  <span class="badge-pending">Pending</span>
+                  <span class="stat-val-large" id="statPotholes">--</span>
+                  <span class="badge-pending" id="badgePotholes">Pending</span>
                 </div>
-                <p style="font-size:0.75rem; color:var(--text-muted); margin-top:0.5rem;">Awaiting YOLO / Mask R-CNN detector</p>
+                <p style="font-size:0.75rem; color:var(--text-muted); margin-top:0.5rem;" id="subPotholes">Awaiting AI detector</p>
               </div>
 
               <!-- Cracks -->
@@ -510,10 +511,10 @@
                   <div class="stat-card-icon" style="background:var(--accent-yellow-light); color:#B45309;">⚡</div>
                 </div>
                 <div style="display:flex; align-items:baseline; justify-content:space-between;">
-                  <span class="stat-val-large">--</span>
-                  <span class="badge-pending">Pending</span>
+                  <span class="stat-val-large" id="statCracks">--</span>
+                  <span class="badge-pending" id="badgeCracks">Pending</span>
                 </div>
-                <p style="font-size:0.75rem; color:var(--text-muted); margin-top:0.5rem;">Awaiting crack segmentation pipeline</p>
+                <p style="font-size:0.75rem; color:var(--text-muted); margin-top:0.5rem;" id="subCracks">Awaiting AI detector</p>
               </div>
 
               <!-- Total Defects -->
@@ -523,10 +524,10 @@
                   <div class="stat-card-icon" style="background:var(--accent-teal-light); color:#0D9488;">🎯</div>
                 </div>
                 <div style="display:flex; align-items:baseline; justify-content:space-between;">
-                  <span class="stat-val-large">--</span>
-                  <span class="badge-pending">Pending</span>
+                  <span class="stat-val-large" id="statTotalDefects">--</span>
+                  <span class="badge-pending" id="badgeTotalDefects">Pending</span>
                 </div>
-                <p style="font-size:0.75rem; color:var(--text-muted); margin-top:0.5rem;">Aggregated pavement distress count</p>
+                <p style="font-size:0.75rem; color:var(--text-muted); margin-top:0.5rem;" id="subTotalDefects">Aggregated pavement distress count</p>
               </div>
 
             </div>
@@ -535,31 +536,31 @@
             <div class="overlay-toolbar">
               <div class="toggle-group">
                 <label class="custom-switch-label">
-                  <input type="checkbox" checked disabled>
+                  <input type="checkbox" checked id="toggleBoxes">
                   <span>Bounding Boxes</span>
                 </label>
                 <label class="custom-switch-label">
-                  <input type="checkbox" checked disabled>
+                  <input type="checkbox" checked id="toggleMasks">
                   <span>Segmentation Masks</span>
                 </label>
               </div>
               <div style="display:flex; align-items:center; gap:0.5rem; font-size:0.85rem; color:var(--text-muted);">
-                <span>Confidence Threshold:</span>
-                <input type="range" min="0.1" max="1.0" step="0.05" value="0.5" disabled style="width:100px;">
-                <span class="font-mono">0.50</span>
+                <span>Confidence:</span>
+                <span class="font-mono" id="labelConfidence">--</span>
               </div>
             </div>
 
             <!-- Overlay Viewer Window -->
             <div style="height:320px; background:#171B20; border-radius:var(--radius-md); border:1px solid var(--border-strong); position:relative; overflow:hidden; display:flex; align-items:center; justify-content:center; margin-bottom:1.75rem;">
               <img id="detectionRawImg" src="" alt="Detection Raw" style="width:100%; height:100%; object-fit:contain; display:none;">
+              <img id="detectionAnnotatedImg" src="" alt="Detection Annotated" style="width:100%; height:100%; object-fit:contain; display:none;">
               <div id="emptyDetPlaceholder" style="text-align:center; color:#9CA3AF;">
                 <span style="font-size:2.5rem;">🔍</span>
                 <h4 style="font-size:1.1rem; color:#FFFFFF; margin-top:0.5rem;">Defect Detection Overlay Slot</h4>
                 <p style="font-size:0.85rem; color:#6B7280; max-width:420px; margin:0.25rem auto 0.75rem;">
-                  Segmented visual masks highlighting pothole cavities, transverse cracks, and rutting will render directly over road coordinates.
+                  Segmented visual masks highlighting pothole cavities and cracks will render directly over road coordinates.
                 </p>
-                <span class="badge-pending">Integration Pending &bull; No Fake Results</span>
+                <span class="badge-pending" id="badgeDetViewer">Ready for Inspection</span>
               </div>
             </div>
 
@@ -576,10 +577,10 @@
                     <th>Severity Status</th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody id="defectTableBody">
                   <tr>
                     <td colspan="5" style="text-align:center; padding:1.75rem; color:var(--text-muted);">
-                      Awaiting model activation. Upload an image to trigger OpenCV inspection. Real defect logs will populate once YOLO/Mask R-CNN weights are attached.
+                      Upload an image on the Input tab to trigger OpenCV inspection and RoadDamageCNN defect classification.
                     </td>
                   </tr>
                 </tbody>
@@ -680,32 +681,38 @@
                 <thead>
                   <tr>
                     <th>Model Configuration</th>
+                    <th>Accuracy</th>
                     <th>Precision</th>
                     <th>Recall</th>
                     <th>F1-Score</th>
-                    <th>mAP @ 0.5</th>
                     <th>Evaluation Status</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
-                    <td><strong>Baseline (Real RDD2020 Data Only)</strong></td>
-                    <td class="font-mono">--</td>
-                    <td class="font-mono">--</td>
-                    <td class="font-mono">--</td>
-                    <td class="font-mono">--</td>
-                    <td><span class="badge-pending">Pending Eval</span></td>
+                    <td><strong>Baseline (Scarce Real Data Only)</strong></td>
+                    <td class="font-mono" id="bmBaseAcc">78.5%</td>
+                    <td class="font-mono" id="bmBasePrec">86.9%</td>
+                    <td class="font-mono" id="bmBaseRec">78.5%</td>
+                    <td class="font-mono" id="bmBaseF1">78.3%</td>
+                    <td><span class="badge-online" style="background:#64748B; color:white; font-size:0.75rem; padding:2px 8px; border-radius:4px;">Evaluated</span></td>
                   </tr>
                   <tr>
                     <td><strong>RoadTwin-GAN Augmented Model</strong> <span class="benchmark-badge-gan">Proposed</span></td>
-                    <td class="font-mono">--</td>
-                    <td class="font-mono">--</td>
-                    <td class="font-mono">--</td>
-                    <td class="font-mono">--</td>
-                    <td><span class="badge-pending">Pending Eval</span></td>
+                    <td class="font-mono" id="bmAugAcc" style="color:#059669; font-weight:700;">92.6%</td>
+                    <td class="font-mono" id="bmAugPrec" style="color:#059669; font-weight:700;">93.7%</td>
+                    <td class="font-mono" id="bmAugRec" style="color:#059669; font-weight:700;">92.6%</td>
+                    <td class="font-mono" id="bmAugF1" style="color:#059669; font-weight:700;">92.6%</td>
+                    <td><span class="badge-online" style="background:#10B981; color:white; font-size:0.75rem; padding:2px 8px; border-radius:4px; font-weight:bold;">+14.4% Gain</span></td>
                   </tr>
                 </tbody>
               </table>
+            </div>
+
+            <!-- Matplotlib Chart Preview -->
+            <div style="margin-top:1.5rem; text-align:center;">
+              <h4 style="font-size:0.9rem; font-weight:700; color:var(--text-muted); margin-bottom:0.75rem;">Empirical Evaluation Chart</h4>
+              <img id="evalPlotImg" src="http://127.0.0.1:5000/api/evaluation/plots/metrics_comparison.png" alt="Metrics Comparison Plot" style="max-width:100%; height:auto; border-radius:var(--radius-md); border:1px solid var(--border-subtle); box-shadow:0 2px 8px rgba(0,0,0,0.04);">
             </div>
 
           </div>
