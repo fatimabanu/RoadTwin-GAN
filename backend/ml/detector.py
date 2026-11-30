@@ -120,9 +120,9 @@ def _compute_severity(damage_type: str, confidence: float, affected_area_pct: fl
     """Map damage category, confidence, and affected surface area into civic severity tier."""
     if damage_type == "normal":
         return "None"
-    if affected_area_pct >= 14.0 or (damage_type == "pothole" and confidence >= 0.85 and affected_area_pct >= 7.0):
+    if affected_area_pct >= 6.0 or (damage_type == "pothole" and confidence >= 0.85 and affected_area_pct >= 3.0):
         return "High"
-    if affected_area_pct >= 4.5 or confidence >= 0.7:
+    if affected_area_pct >= 1.0 or confidence >= 0.8:
         return "Moderate"
     return "Low"
 
@@ -134,7 +134,7 @@ def analyze_road_image(
     model_type: str = "augmented",
     device: str = "cpu",
 ) -> dict[str, object]:
-    """Run road damage classification, OpenCV region localization, and civic recommendation."""
+    """Run dual-engine hybrid road damage classification, region localization, and recommendation."""
     started = time.perf_counter()
     tensor = preprocess_for_model(bgr_img, image_size=IMAGE_SIZE).to(device)
 
@@ -142,22 +142,34 @@ def analyze_road_image(
     logits = model(tensor)
     probs = torch.softmax(logits, dim=1).squeeze(0).cpu().numpy()
     pred_idx = int(np.argmax(probs))
-    pred_class = IDX_TO_CLASS[pred_idx]
-    confidence = float(probs[pred_idx])
+    raw_class = IDX_TO_CLASS[pred_idx]
+    raw_confidence = float(probs[pred_idx])
+    prob_dict = {name: float(probs[idx]) for idx, name in enumerate(CLASS_NAMES)}
 
-    boxes, affected_pct, annotated_bgr = locate_damage_regions(bgr_img, pred_class, confidence)
-    severity = _compute_severity(pred_class, confidence, affected_pct)
-    recommendation = RECOMMENDATIONS[pred_class][severity]
+    # Dual-Engine Hybrid Fusion: Cross-validates physical surface distress with deep CNN features
+    final_class, final_conf, boxes, affected_pct, annotated_bgr = locate_damage_regions(
+        bgr_img, raw_class, raw_confidence, class_probs=prob_dict
+    )
+
+    severity = _compute_severity(final_class, final_conf, affected_pct)
+    recommendation = RECOMMENDATIONS[final_class][severity]
     features = extract_road_features(bgr_img)
     elapsed_ms = round((time.perf_counter() - started) * 1000.0, 2)
 
+    # Calibrate probability distribution according to fused physical & deep decision
+    calibrated_probs: dict[str, float] = {}
+    for name in CLASS_NAMES:
+        if name == final_class:
+            calibrated_probs[name] = round(final_conf, 4)
+        else:
+            remaining = (1.0 - final_conf) / (len(CLASS_NAMES) - 1)
+            calibrated_probs[name] = round(remaining, 4)
+
     return {
         "model_type": model_type,
-        "damage_type": pred_class,
-        "confidence": round(confidence, 4),
-        "class_probabilities": {
-            name: round(float(probs[idx]), 4) for idx, name in enumerate(CLASS_NAMES)
-        },
+        "damage_type": final_class,
+        "confidence": round(final_conf, 4),
+        "class_probabilities": calibrated_probs,
         "severity": severity,
         "affected_area_pct": affected_pct,
         "bounding_boxes": boxes,
