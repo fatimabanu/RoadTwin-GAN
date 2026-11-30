@@ -46,6 +46,8 @@ def test_index_and_health(client) -> None:
     data = health_res.get_json()
     assert data["status"] == "ok"
     assert data["classes"] == ["normal", "pothole", "crack"]
+    assert "ai_status" in data
+    assert "gan_model" in data["ai_status"]
     assert data["models_loaded"]["gan_generator"] is True
     assert data["models_loaded"]["detector_baseline"] is True
     assert data["models_loaded"]["detector_augmented"] is True
@@ -53,6 +55,21 @@ def test_index_and_health(client) -> None:
 
 def test_predict_multipart_and_base64(client) -> None:
     png_bytes = _make_sample_png_bytes()
+
+    # Upload endpoint for frontend integration
+    res_upload = client.post(
+        "/api/upload",
+        data={"image": (io.BytesIO(png_bytes), "road_upload.png")},
+        content_type="multipart/form-data",
+    )
+    assert res_upload.status_code == 200
+    upload_body = res_upload.get_json()
+    assert upload_body["status"] == "success"
+    assert upload_body["file_info"]["width_px"] == 96
+    assert upload_body["file_info"]["height_px"] == 96
+    assert upload_body["file_info"]["channels"] == 3
+    assert "ai_integration" in upload_body
+    assert upload_body["prediction"]["damage_type"] in {"normal", "pothole", "crack"}
 
     # Multipart upload with report persistence
     res = client.post(

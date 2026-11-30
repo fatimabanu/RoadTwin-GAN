@@ -118,11 +118,62 @@ def create_app(
                 "service": "RoadTwin-GAN Backend",
                 "device": "cpu",
                 "classes": list(CLASS_NAMES),
+                "ai_status": {
+                    "gan_model": "Conditional DCGAN (Trained & Ready)" if gan_model else "Not Loaded",
+                    "detector": "RoadDamageCNN (Trained & Ready)" if "augmented" in detector_models else "Not Loaded",
+                },
                 "models_loaded": {
                     "gan_generator": gan_model is not None,
                     "detector_baseline": "baseline" in detector_models,
                     "detector_augmented": "augmented" in detector_models,
                 },
+            }
+        )
+
+    @app.post("/api/upload")
+    def upload():
+        file_storage = request.files.get("image") or request.files.get("file")
+        if file_storage is None:
+            return jsonify({"status": "error", "message": "Missing file field 'image'."}), 400
+
+        try:
+            raw_bytes = file_storage.read()
+            bgr_img = decode_image_bytes(raw_bytes)
+        except ValueError as exc:
+            return jsonify({"status": "error", "message": str(exc)}), 400
+
+        h, w = bgr_img.shape[:2]
+        channels = bgr_img.shape[2] if len(bgr_img.shape) > 2 else 1
+        size_kb = round(len(raw_bytes) / 1024, 1)
+
+        analysis = None
+        if "augmented" in detector_models:
+            analysis = analyze_road_image(bgr_img, detector_models["augmented"], model_type="augmented")
+
+        msg = (
+            f"Road surface classified as {analysis['damage_type'].upper()} ({analysis['confidence']*100:.1f}%) "
+            f"with {analysis['severity']} severity."
+            if analysis
+            else "Image validated by OpenCV."
+        )
+
+        return jsonify(
+            {
+                "status": "success",
+                "message": "Image successfully validated and inspected.",
+                "file_info": {
+                    "filename": file_storage.filename or "upload.png",
+                    "width_px": w,
+                    "height_px": h,
+                    "channels": channels,
+                    "size_kb": size_kb,
+                },
+                "ai_integration": {
+                    "status": "active" if analysis else "pending",
+                    "message": msg,
+                    "gan_augmented_model": "augmented" in detector_models,
+                },
+                "prediction": analysis,
             }
         )
 
