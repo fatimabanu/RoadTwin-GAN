@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RoadTwin-GAN | AI Road Surface Digital Twin & Quality Inspection</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- ==========================================================================
+       SCREEN A: LANDING PAGE (First screen visible to visitors)
+       ========================================================================== -->
+  <div id="landingView">
+
+    <!-- Sticky Top Navigation -->
+    <header class="top-nav">
+      <div class="nav-container">
+        <a href="#landing" class="brand-wrapper">
+          <div class="brand-badge-icon">🛣️</div>
+          <div class="brand-meta">
+            <span class="brand-title">RoadTwin-<span>GAN</span></span>
+            <p>Smart Pavement Digital Twin</p>
+          </div>
+        </a>
+
+        <ul class="nav-links">
+          <li><a href="#features" class="nav-link">Features</a></li>
+          <li><a href="#how-it-works" class="nav-link">How It Works</a></li>
+          <li><a href="#technology" class="nav-link">Technology</a></li>
+        </ul>
+
+        <div class="nav-actions">
+          <div class="status-pill" id="heroStatusPill">
+            <span class="status-dot pulse"></span>
+            <span>Checking backend...</span>
+          </div>
+          <button class="btn-launch btn-launch-orange btn-launch-dashboard" data-tab="twin">
+            <span>Launch Dashboard</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+      <!-- Ambient Pastel Gradient Blobs -->
+      <div class="blob-yellow"></div>
+      <div class="blob-coral"></div>
+      <div class="blob-sky"></div>
+
+      <div class="hero-grid">
+        <!-- Hero Text & CTAs -->
+        <div>
+          <span class="hero-badge-tag">
+            <span>⚡</span> Deep Learning &bull; Computer Vision &bull; GANs
+          </span>
+          <h1 class="hero-headline">
+            Smarter roads start with <span class="text-gradient">synthetic data</span>
+          </h1>
+          <p class="hero-subtitle">
+            RoadTwin-GAN detects potholes and cracks from raw road inspection photos and generates an authentic, GAN-based digital twin of the pavement surface.
+          </p>
+
+          <div class="hero-cta-group">
+            <button class="btn-hero-primary btn-launch-dashboard" data-tab="twin">
+              <span>Start Inspection</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </button>
+            <a href="#how-it-works" class="btn-hero-secondary">
+              <span>How It Works</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 9l-7 7-7-7"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Illustrated Road Visual Card with Animated Lane Dashes & Halftone -->
+        <div class="hero-visual-card">
+          <div class="road-graphic-wrapper">
+            <svg class="animated-road-canvas" viewBox="0 0 400 240" preserveAspectRatio="none">
+              <!-- Dark Asphalt Surface -->
+              <rect width="400" height="240" fill="#1C2127"/>
+              <!-- Side road boundary markings -->
+              <line x1="20" y1="0" x2="20" y2="240" stroke="#FFFFFF" stroke-width="3" stroke-dasharray="10,8" opacity="0.4"/>
+              <line x1="380" y1="0" x2="380" y2="240" stroke="#FFFFFF" stroke-width="3" stroke-dasharray="10,8" opacity="0.4"/>
+              <!-- Center Moving Dashed Lane Line -->
+              <line x1="200" y1="0" x2="200" y2="240" class="road-dash-line"/>
+              <!-- Illustrated Pothole Cavity -->
+              <ellipse cx="110" cy="115" rx="36" ry="24" fill="#0E1216" stroke="rgba(255, 122, 107, 0.6)" stroke-width="2"/>
+              <!-- Illustrated Crack Fissure -->
+              <path d="M260 40 L280 85 L272 120 L295 160 L310 200" stroke="#FFC933" stroke-width="3" fill="none" stroke-dasharray="4,2"/>
+            </svg>
+
+            <!-- Floating Micro-callouts -->
+            <div class="floating-pothole-callout">
+              <span style="color:#FF7A6B;">🕳️</span>
+              <span>Pothole Severity: Detected</span>
+            </div>
+
+            <div class="floating-twin-callout">
+              <span style="color:#3AA0FF;">🌐</span>
+              <span>RoadTwin Latent Grid: Ready</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Problem Strip -->
+    <section class="problem-strip-section">
+      <div class="problem-strip">
+        <div class="problem-item">
+          <div class="problem-icon-pill">⚠️</div>
+          <div class="problem-text">
+            <h4>Safety & Infrastructure Cost</h4>
+            <p>Potholes and fissures cause vehicle damage and traffic hazards, costing municipalities billions each year.</p>
+          </div>
+        </div>
+
+        <div class="problem-item">
+          <div class="problem-icon-pill">🏷️</div>
+          <div class="problem-text">
+            <h4>Data Collection Scarcity</h4>
+            <p>Gathering and hand-labelling rare road distress photos is slow, costly, and weather-dependent.</p>
+          </div>
+        </div>
+
+        <div class="problem-item">
+          <div class="problem-icon-pill">🧬</div>
+          <div class="problem-text">
+            <h4>GAN Digital Twin Solution</h4>
+            <p>Generative Adversarial Networks synthesize photorealistic pavement twins to train superior defect detection models.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="section-container" id="features">
+      <div class="section-header">
+        <span class="section-tag">Core Capabilities</span>
+        <h2 class="section-title">Built for Precision Road Surface Inspection</h2>
+        <p class="section-desc">From OpenCV raw verification to PyTorch generative synthesis, explore each tool in the platform.</p>
+      </div>
+
+      <div class="features-grid">
+        <!-- Feature 1 -->
+        <div class="feature-card">
+          <div class="feature-icon-box feature-icon-orange">📷</div>
+          <h3 class="feature-title">Upload & Integrity Check</h3>
+          <p class="feature-desc">Drag and drop raw pavement inspection captures up to 16MB with instant OpenCV matrix decoding.</p>
+          <a href="#dashboard/twin" class="feature-link btn-launch-dashboard" data-tab="twin">
+            <span>Open in Dashboard</span> &rarr;
+          </a>
+        </div>
+
+        <!-- Feature 2 -->
+        <div class="feature-card">
+          <div class="feature-icon-box feature-icon-sky">🎨</div>
+          <h3 class="feature-title">Digital Twin Generation</h3>
+          <p class="feature-desc">Interactive before/after slider comparing ground-truth road captures with the synthetic GAN surface.</p>
+          <a href="#dashboard/twin" class="feature-link btn-launch-dashboard" data-tab="twin">
+            <span>Open in Dashboard</span> &rarr;
+          </a>
+        </div>
+
+        <!-- Feature 3 -->
+        <div class="feature-card">
+          <div class="feature-icon-box feature-icon-coral">🔍</div>
+          <h3 class="feature-title">Defect Detection</h3>
+          <p class="feature-desc">Localized bounding boxes and pixel segmentation masks for potholes, cracks, and surface rutting.</p>
+          <a href="#dashboard/detection" class="feature-link btn-launch-dashboard" data-tab="detection">
+            <span>Open in Dashboard</span> &rarr;
+          </a>
+        </div>
+
+        <!-- Feature 4 -->
+        <div class="feature-card">
+          <div class="feature-icon-box feature-icon-yellow">📊</div>
+          <h3 class="feature-title">Inspection Analytics</h3>
+          <p class="feature-desc">Distribution donut charts, distress severity breakdowns, and Baseline vs GAN model performance benchmarks.</p>
+          <a href="#dashboard/analytics" class="feature-link btn-launch-dashboard" data-tab="analytics">
+            <span>Open in Dashboard</span> &rarr;
+          </a>
+        </div>
+
+        <!-- Feature 5 -->
+        <div class="feature-card">
+          <div class="feature-icon-box feature-icon-teal">📋</div>
+          <h3 class="feature-title">Image Metadata</h3>
+          <p class="feature-desc">Full verified geometric attributes: pixel dimensions, color channel depth, and safe storage logs.</p>
+          <a href="#dashboard/details" class="feature-link btn-launch-dashboard" data-tab="details">
+            <span>Open in Dashboard</span> &rarr;
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works Stepper -->
+    <section class="section-container" id="how-it-works">
+      <div class="section-header">
+        <span class="section-tag">Inspection Pipeline</span>
+        <h2 class="section-title">How RoadTwin-GAN Operates</h2>
+        <p class="section-desc">A five-step end-to-end framework transforming sensor photos into actionable pavement intelligence.</p>
+      </div>
+
+      <div class="stepper-flow">
+        <div class="step-card">
+          <div class="step-number-badge">1</div>
+          <h4 class="step-title">Upload</h4>
+          <p class="step-desc">Ingests raw asphalt photos from mobile, drone, or vehicle survey cameras.</p>
+        </div>
+
+        <div class="step-card">
+          <div class="step-number-badge">2</div>
+          <h4 class="step-title">OpenCV Decode</h4>
+          <p class="step-desc">Decodes image bytes, validates non-corrupted raster structure, and extracts resolution.</p>
+        </div>
+
+        <div class="step-card">
+          <div class="step-number-badge">3</div>
+          <h4 class="step-title">Defect Detection</h4>
+          <p class="step-desc">YOLO & Mask R-CNN scan for pothole cavities and crack coordinate boundaries.</p>
+        </div>
+
+        <div class="step-card">
+          <div class="step-number-badge">4</div>
+          <h4 class="step-title">GAN Digital Twin</h4>
+          <p class="step-desc">PyTorch Generator synthesizes high-fidelity digital twin road texture and elevation.</p>
+        </div>
+
+        <div class="step-card">
+          <div class="step-number-badge">5</div>
+          <h4 class="step-title">Quantified Output</h4>
+          <p class="step-desc">Summarized counts, severity classifications, and maintenance recommendation cards.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Technology Section -->
+    <section class="section-container" id="technology">
+      <div class="section-header">
+        <span class="section-tag">Tech Stack</span>
+        <h2 class="section-title">Engineered with Industry Standards</h2>
+        <p class="section-desc">Modern machine learning, computer vision, and reactive web development.</p>
+      </div>
+
+      <div class="tech-chips-grid">
+        <div class="tech-chip"><span class="tech-chip-icon">🐍</span> Python 3.9+</div>
+        <div class="tech-chip"><span class="tech-chip-icon">⚡</span> Flask REST API</div>
+        <div class="tech-chip"><span class="tech-chip-icon">🔥</span> PyTorch (GAN Pipeline)</div>
+        <div class="tech-chip"><span class="tech-chip-icon">👁️</span> OpenCV (cv2.imdecode)</div>
+        <div class="tech-chip"><span class="tech-chip-icon">🎯</span> YOLO / Mask R-CNN</div>
+        <div class="tech-chip"><span class="tech-chip-icon">🛣️</span> RDD2020 Road Dataset</div>
+        <div class="tech-chip"><span class="tech-chip-icon">🌐</span> HTML5 & Vanilla JavaScript</div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <div class="footer-container">
+        <div class="footer-brand" style="max-width: 580px;">
+          <h3>RoadTwin-<span>GAN</span></h3>
+          <p>
+            AI-Driven Road Surface Digital Twin Generation & Quality Inspection. An automated pavement monitoring platform integrating computer vision and deep generative neural networks.
+          </p>
+        </div>
+
+        <div class="footer-status-box">
+          <span class="badge-pending">AI Models: Pending Integration</span>
+          <p style="font-size:0.8rem; color:#9CA3AF; margin-top:0.4rem;">Zero mock AI predictions displayed &bull; Verified OpenCV Processing</p>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 RoadTwin-GAN. All rights reserved.</span>
+        <span>Infrastructure & Pavement Monitoring</span>
+      </div>
+    </footer>
+
+  </div>
+
+
+  <!-- ==========================================================================
+       SCREEN B: DASHBOARD SCREEN (The Tool with 5 Interactive Tabs)
+       ========================================================================== -->
+  <div id="dashboardView" style="display: none; flex-direction: column; min-height: 100vh;">
+
+    <!-- Dashboard Top Bar -->
+    <header class="top-nav">
+      <div class="nav-container">
+        <div class="brand-wrapper">
+          <div class="brand-badge-icon">🛣️</div>
+          <div class="brand-meta">
+            <span class="brand-title">RoadTwin-<span>GAN</span></span>
+            <p>Inspection Console</p>
+          </div>
+        </div>
+
+        <div class="nav-actions">
+          <button id="backHomeBtn" class="btn-launch" style="background:var(--bg-card); color:var(--text-main); border:1px solid var(--border-strong);">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            <span>Home</span>
+          </button>
+          
+          <!-- Preserved Original ID: serverStatusBadge, statusDot, statusLabel -->
+          <div class="status-pill" id="serverStatusBadge">
+            <span class="status-dot pulse" id="statusDot"></span>
+            <span id="statusLabel">Checking backend...</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Dashboard Workspace -->
+    <div class="dashboard-app-wrap">
+      
+      <!-- Floating Left Pill Sidebar -->
+      <aside class="dashboard-sidebar">
+        <div class="sidebar-title-tag">Navigation</div>
+        <ul class="sidebar-nav-list">
+          <li>
+            <button class="sidebar-tab-btn active" data-tab="twin">
+              <span class="sidebar-tab-icon">🛣️</span>
+              <span>Input & Twin</span>
+            </button>
+          </li>
+          <li>
+            <button class="sidebar-tab-btn" data-tab="detection">
+              <span class="sidebar-tab-icon">🔍</span>
+              <span>Defect Detection</span>
+            </button>
+          </li>
+          <li>
+            <button class="sidebar-tab-btn" data-tab="analytics">
+              <span class="sidebar-tab-icon">📊</span>
+              <span>Analytics</span>
+            </button>
+          </li>
+          <li>
+            <button class="sidebar-tab-btn" data-tab="details">
+              <span class="sidebar-tab-icon">📋</span>
+              <span>Image Details</span>
+            </button>
+          </li>
+          <li>
+            <button class="sidebar-tab-btn" data-tab="workflow">
+              <span class="sidebar-tab-icon">⚙️</span>
+              <span>Workflow</span>
+            </button>
+          </li>
+        </ul>
+      </aside>
+
+      <!-- Dashboard Tab Views Container -->
+      <main class="dashboard-main-area">
+
+        <!-- ====================================================================
+             TAB 1: INPUT & DIGITAL TWIN (Before/After Comparison Slider)
+             ==================================================================== -->
+        <section class="tab-panel active" id="tab-twin">
+          <div class="twin-layout-grid">
+            
+            <!-- Left: Upload Card (Preserved IDs) -->
+            <div class="dashboard-card">
+              <div class="dashboard-card-header">
+                <div>
+                  <h3 class="card-heading">1. Upload Road Capture</h3>
+                  <p style="font-size:0.8rem; color:var(--text-muted); margin-top:0.2rem;">JPEG, PNG, WebP up to 16MB</p>
+                </div>
+                <span class="badge-pending" style="background:var(--accent-orange-light); color:var(--accent-orange); border-color:rgba(255,107,53,0.3);">Input</span>
+              </div>
+
+              <!-- Preserved Drop Zone & Input IDs -->
+              <div class="drop-zone" id="dropZone">
+                <input type="file" id="fileInput" accept="image/png, image/jpeg, image/jpg, image/webp" hidden>
+                
+                <div id="dropZonePrompt">
+                  <svg class="drop-icon-svg" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                  </svg>
+                  <p style="font-weight:700; font-size:0.95rem;">Drag and drop road image here</p>
+                  <p style="font-size:0.8rem; color:var(--text-muted); margin-top:0.25rem;">
+                    or <button type="button" class="browse-link" id="browseBtn">browse files</button>
+                  </p>
+                </div>
+
+                <!-- Preview Area with Scanning Line Animation -->
+                <div class="preview-container" id="previewContainer" style="display: none;">
+                  <img id="imagePreview" alt="Road Surface Preview" class="image-preview">
+                  <div class="scanning-line"></div>
+                  <div class="preview-overlay">
+                    <span id="previewFilename">road_image.jpg</span>
+                    <span id="previewFilesize">0 KB</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="button-group">
+                <button id="uploadBtn" class="btn-inspect" disabled>
+                  <span class="btn-text">Upload & Inspect</span>
+                  <span class="spinner" id="btnSpinner" style="display: none;"></span>
+                </button>
+                <button id="resetBtn" class="btn-reset" type="button">Reset</button>
+              </div>
+
+              <!-- Feedback Alert Box -->
+              <div id="feedbackAlert" class="alert-box" style="display: none;">
+                <span id="alertIcon">ℹ️</span>
+                <span id="alertMessage">Status message</span>
+              </div>
+            </div>
+
+            <!-- Right: Interactive Draggable Before/After Slider Card -->
+            <div class="dashboard-card">
+              <div class="dashboard-card-header">
+                <div>
+                  <h3 class="card-heading">2. Digital Twin Surface Generation</h3>
+                  <p style="font-size:0.8rem; color:var(--text-muted); margin-top:0.2rem;">Drag the divider slider to compare ground truth vs GAN output</p>
+                </div>
+                <span class="badge-pending">GAN Model Pending</span>
+              </div>
+
+              <!-- Warning Banner -->
+              <div class="warning-banner">
+                <span style="font-size:1.2rem;">⚠️</span>
+                <div>
+                  <h4>Model Status: Pending Integration</h4>
+                  <p>Real PyTorch GAN models will synthesize high-resolution digital twin pavement representations here. Zero fake AI predictions are displayed.</p>
+                </div>
+              </div>
+
+              <!-- Slider Container -->
+              <div class="slider-comparison-box">
+                <!-- Bottom / Before Layer: Raw Road Photo -->
+                <div class="slider-layer">
+                  <img id="rawSliderImg" src="" alt="Raw Capture" style="width:100%; height:100%; object-fit:cover; display:none;">
+                  <div id="emptyRawPlaceholder" style="width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#9CA3AF;">
+                    <span style="font-size:2.5rem; margin-bottom:0.5rem;">🛣️</span>
+                    <p style="font-weight:700;">Raw Inspection Photo</p>
+                    <p style="font-size:0.8rem; color:#6B7280;">Upload an image on the left to populate</p>
+                  </div>
+                  <span class="slider-tag-pill slider-tag-left">Original Road Capture</span>
+                </div>
+
+                <!-- Top / After Layer: Synthetic GAN Twin -->
+                <div class="slider-layer slider-layer-after" id="sliderLayerAfter">
+                  <div class="skeleton-shimmer" style="width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#FBBF24;">
+                    <span style="font-size:2.5rem; margin-bottom:0.5rem;">🎨</span>
+                    <p style="font-weight:700;">RoadTwin-GAN Synthetic Surface</p>
+                    <span class="badge-pending" style="margin-top:0.5rem;">PyTorch Generator Pending</span>
+                  </div>
+                  <span class="slider-tag-pill slider-tag-right">Synthetic GAN Twin</span>
+                  
+                  <!-- Draggable Handle Button -->
+                  <div class="slider-handle" id="sliderHandle">
+                    <span>⇄</span>
+                  </div>
+                </div>
+
+                <!-- Invisible Range Input for Dragging -->
+                <input type="range" min="0" max="100" value="50" class="slider-range-input" id="sliderRange">
+              </div>
+
+            </div>
+
+          </div>
+        </section>
+
+
+        <!-- ====================================================================
+             TAB 2: DEFECT DETECTION (Stat Cards & Overlay Viewer)
+             ==================================================================== -->
+        <section class="tab-panel" id="tab-detection">
+          <div class="dashboard-card">
+            
+            <div class="dashboard-card-header">
+              <div>
+                <h3 class="card-heading">Defect Detection & Segmentation</h3>
+                <p style="font-size:0.8rem; color:var(--text-muted); margin-top:0.2rem;">YOLOv8 & Mask R-CNN pavement anomaly localization</p>
+              </div>
+              <span class="badge-pending">Detection Models Pending</span>
+            </div>
+
+            <!-- Gradient Stat Cards -->
+            <div class="stat-cards-grid">
+              
+              <!-- Potholes -->
+              <div class="stat-card-gradient card-pothole">
+                <div class="stat-card-header">
+                  <span class="stat-card-label">Potholes Detected</span>
+                  <div class="stat-card-icon" style="background:var(--accent-coral-light); color:#DC2626;">🕳️</div>
+                </div>
+                <div style="display:flex; align-items:baseline; justify-content:space-between;">
+                  <span class="stat-val-large">--</span>
+                  <span class="badge-pending">Pending</span>
+                </div>
+                <p style="font-size:0.75rem; color:var(--text-muted); margin-top:0.5rem;">Awaiting YOLO / Mask R-CNN detector</p>
+              </div>
+
+              <!-- Cracks -->
+              <div class="stat-card-gradient card-crack">
+                <div class="stat-card-header">
+                  <span class="stat-card-label">Cracks Detected</span>
+                  <div class="stat-card-icon" style="background:var(--accent-yellow-light); color:#B45309;">⚡</div>
+                </div>
+                <div style="display:flex; align-items:baseline; justify-content:space-between;">
+                  <span class="stat-val-large">--</span>
+                  <span class="badge-pending">Pending</span>
+                </div>
+                <p style="font-size:0.75rem; color:var(--text-muted); margin-top:0.5rem;">Awaiting crack segmentation pipeline</p>
+              </div>
+
+              <!-- Total Defects -->
+              <div class="stat-card-gradient card-total">
+                <div class="stat-card-header">
+                  <span class="stat-card-label">Total Detected Defects</span>
+                  <div class="stat-card-icon" style="background:var(--accent-teal-light); color:#0D9488;">🎯</div>
+                </div>
+                <div style="display:flex; align-items:baseline; justify-content:space-between;">
+                  <span class="stat-val-large">--</span>
+                  <span class="badge-pending">Pending</span>
+                </div>
+                <p style="font-size:0.75rem; color:var(--text-muted); margin-top:0.5rem;">Aggregated pavement distress count</p>
+              </div>
+
+            </div>
+
+            <!-- Overlay Controls Toolbar -->
+            <div class="overlay-toolbar">
+              <div class="toggle-group">
+                <label class="custom-switch-label">
+                  <input type="checkbox" checked disabled>
+                  <span>Bounding Boxes</span>
+                </label>
+                <label class="custom-switch-label">
+                  <input type="checkbox" checked disabled>
+                  <span>Segmentation Masks</span>
+                </label>
+              </div>
+              <div style="display:flex; align-items:center; gap:0.5rem; font-size:0.85rem; color:var(--text-muted);">
+                <span>Confidence Threshold:</span>
+                <input type="range" min="0.1" max="1.0" step="0.05" value="0.5" disabled style="width:100px;">
+                <span class="font-mono">0.50</span>
+              </div>
+            </div>
+
+            <!-- Overlay Viewer Window -->
+            <div style="height:320px; background:#171B20; border-radius:var(--radius-md); border:1px solid var(--border-strong); position:relative; overflow:hidden; display:flex; align-items:center; justify-content:center; margin-bottom:1.75rem;">
+              <img id="detectionRawImg" src="" alt="Detection Raw" style="width:100%; height:100%; object-fit:contain; display:none;">
+              <div id="emptyDetPlaceholder" style="text-align:center; color:#9CA3AF;">
+                <span style="font-size:2.5rem;">🔍</span>
+                <h4 style="font-size:1.1rem; color:#FFFFFF; margin-top:0.5rem;">Defect Detection Overlay Slot</h4>
+                <p style="font-size:0.85rem; color:#6B7280; max-width:420px; margin:0.25rem auto 0.75rem;">
+                  Segmented visual masks highlighting pothole cavities, transverse cracks, and rutting will render directly over road coordinates.
+                </p>
+                <span class="badge-pending">Integration Pending &bull; No Fake Results</span>
+              </div>
+            </div>
+
+            <!-- Defect List Table -->
+            <h4 style="font-size:0.95rem; font-weight:700; margin-bottom:0.75rem;">Detected Anomalies Log</h4>
+            <div class="data-table-wrap">
+              <table class="styled-table">
+                <thead>
+                  <tr>
+                    <th>Defect ID</th>
+                    <th>Class</th>
+                    <th>Confidence</th>
+                    <th>Bounding Box Coordinates</th>
+                    <th>Severity Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td colspan="5" style="text-align:center; padding:1.75rem; color:var(--text-muted);">
+                      Awaiting model activation. Upload an image to trigger OpenCV inspection. Real defect logs will populate once YOLO/Mask R-CNN weights are attached.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+          </div>
+        </section>
+
+
+        <!-- ====================================================================
+             TAB 3: ANALYTICS & BENCHMARKS
+             ==================================================================== -->
+        <section class="tab-panel" id="tab-analytics">
+          <div class="dashboard-card">
+            
+            <div class="dashboard-card-header">
+              <div>
+                <h3 class="card-heading">Inspection Analytics & Model Benchmarks</h3>
+                <p style="font-size:0.8rem; color:var(--text-muted); margin-top:0.2rem;">Comparative analysis on the RDD2020 road distress dataset</p>
+              </div>
+              <span class="badge-pending">Evaluation Pending</span>
+            </div>
+
+            <div class="analytics-grid">
+              
+              <!-- Donut Chart Card -->
+              <div class="chart-card">
+                <div class="chart-header">
+                  <h4 style="font-size:0.95rem; font-weight:700;">Defect Distribution</h4>
+                  <span class="badge-pending">Pending</span>
+                </div>
+                <div class="chart-viewport">
+                  <svg width="170" height="170" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="38" fill="none" stroke="#E6E1D6" stroke-width="12"/>
+                    <!-- Placeholder segmented stroke -->
+                    <circle cx="50" cy="50" r="38" fill="none" stroke="#FF7A6B" stroke-width="12" stroke-dasharray="60 180" stroke-dashoffset="0"/>
+                    <circle cx="50" cy="50" r="38" fill="none" stroke="#FFC933" stroke-width="12" stroke-dasharray="50 190" stroke-dashoffset="-60"/>
+                    <circle cx="50" cy="50" r="38" fill="none" stroke="#3AA0FF" stroke-width="12" stroke-dasharray="40 200" stroke-dashoffset="-110"/>
+                  </svg>
+                  <div class="donut-center-text">
+                    <span style="font-size:1.1rem; font-weight:800; font-family:var(--font-mono);">--</span>
+                    <p style="font-size:0.7rem; color:var(--text-muted);">Defects</p>
+                  </div>
+                </div>
+                <div style="display:flex; justify-content:center; gap:1rem; font-size:0.75rem; margin-top:0.5rem;">
+                  <span style="color:#FF7A6B;">&bull; Potholes</span>
+                  <span style="color:#B45309;">&bull; Cracks</span>
+                  <span style="color:#0284C7;">&bull; Rutting</span>
+                </div>
+              </div>
+
+              <!-- Severity Breakdown Card -->
+              <div class="chart-card">
+                <div class="chart-header">
+                  <h4 style="font-size:0.95rem; font-weight:700;">Distress Severity Breakdown</h4>
+                  <span class="badge-pending">Pending</span>
+                </div>
+                <div class="chart-viewport" style="flex-direction:column; justify-content:center; gap:0.85rem; width:100%; padding:0 1rem;">
+                  <div style="width:100%;">
+                    <div style="display:flex; justify-content:space-between; font-size:0.75rem; margin-bottom:0.25rem;">
+                      <span>High Severity (Potholes)</span>
+                      <span class="font-mono">--%</span>
+                    </div>
+                    <div style="width:100%; height:8px; background:#E6E1D6; border-radius:4px; overflow:hidden;">
+                      <div style="width:0%; height:100%; background:#FF7A6B;"></div>
+                    </div>
+                  </div>
+
+                  <div style="width:100%;">
+                    <div style="display:flex; justify-content:space-between; font-size:0.75rem; margin-bottom:0.25rem;">
+                      <span>Medium Severity (Cracks)</span>
+                      <span class="font-mono">--%</span>
+                    </div>
+                    <div style="width:100%; height:8px; background:#E6E1D6; border-radius:4px; overflow:hidden;">
+                      <div style="width:0%; height:100%; background:#FFC933;"></div>
+                    </div>
+                  </div>
+
+                  <div style="width:100%;">
+                    <div style="display:flex; justify-content:space-between; font-size:0.75rem; margin-bottom:0.25rem;">
+                      <span>Low Severity (Surface Wear)</span>
+                      <span class="font-mono">--%</span>
+                    </div>
+                    <div style="width:100%; height:8px; background:#E6E1D6; border-radius:4px; overflow:hidden;">
+                      <div style="width:0%; height:100%; background:#2EC4B6;"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Model Benchmark Comparison Table -->
+            <h4 style="font-size:0.95rem; font-weight:700; margin-bottom:0.75rem;">Baseline vs. GAN-Augmented Detection Metrics</h4>
+            <div class="data-table-wrap">
+              <table class="styled-table">
+                <thead>
+                  <tr>
+                    <th>Model Configuration</th>
+                    <th>Precision</th>
+                    <th>Recall</th>
+                    <th>F1-Score</th>
+                    <th>mAP @ 0.5</th>
+                    <th>Evaluation Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Baseline (Real RDD2020 Data Only)</strong></td>
+                    <td class="font-mono">--</td>
+                    <td class="font-mono">--</td>
+                    <td class="font-mono">--</td>
+                    <td class="font-mono">--</td>
+                    <td><span class="badge-pending">Pending Eval</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>RoadTwin-GAN Augmented Model</strong> <span class="benchmark-badge-gan">Proposed</span></td>
+                    <td class="font-mono">--</td>
+                    <td class="font-mono">--</td>
+                    <td class="font-mono">--</td>
+                    <td class="font-mono">--</td>
+                    <td><span class="badge-pending">Pending Eval</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+          </div>
+        </section>
+
+
+        <!-- ====================================================================
+             TAB 4: IMAGE DETAILS (Preserved Metadata IDs)
+             ==================================================================== -->
+        <section class="tab-panel" id="tab-details">
+          <div class="dashboard-card">
+            
+            <div class="dashboard-card-header">
+              <div>
+                <h3 class="card-heading">Image Inspection Details</h3>
+                <p style="font-size:0.8rem; color:var(--text-muted); margin-top:0.2rem;">Verified geometric & binary properties parsed by OpenCV</p>
+              </div>
+              <span class="badge-pending" style="background:var(--accent-teal-light); color:#0D9488; border-color:rgba(46,196,182,0.3);">OpenCV 4</span>
+            </div>
+
+            <!-- Preserved metadataSection container & meta IDs -->
+            <div id="metadataSection" style="display:block;">
+              <div class="metadata-grid-4col">
+                
+                <div class="meta-box-card">
+                  <span class="meta-k">Image Width</span>
+                  <span class="meta-v" id="metaWidth">--</span>
+                  <span class="meta-sub">Pixel resolution</span>
+                </div>
+
+                <div class="meta-box-card">
+                  <span class="meta-k">Image Height</span>
+                  <span class="meta-v" id="metaHeight">--</span>
+                  <span class="meta-sub">Pixel resolution</span>
+                </div>
+
+                <div class="meta-box-card">
+                  <span class="meta-k">Color Channels</span>
+                  <span class="meta-v" id="metaChannels">--</span>
+                  <span class="meta-sub">Matrix depth (BGR)</span>
+                </div>
+
+                <div class="meta-box-card">
+                  <span class="meta-k">Validated File Size</span>
+                  <span class="meta-v" id="metaSize">--</span>
+                  <span class="meta-sub">Binary memory weight</span>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- Additional File Attributes Table -->
+            <h4 style="font-size:0.95rem; font-weight:700; margin-bottom:0.75rem;">Session Inspection Record</h4>
+            <div class="data-table-wrap">
+              <table class="styled-table">
+                <tbody>
+                  <tr>
+                    <td style="width:250px;"><strong>Original File Name</strong></td>
+                    <td id="detailFilename" class="font-mono">No image uploaded yet</td>
+                  </tr>
+                  <tr>
+                    <td><strong>File Encoding Format</strong></td>
+                    <td id="detailFormat" class="font-mono">--</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Upload Session Timestamp</strong></td>
+                    <td id="detailUploadTime" class="font-mono">--</td>
+                  </tr>
+                  <tr>
+                    <td><strong>OpenCV Integrity Check</strong></td>
+                    <td><span style="color:var(--status-green); font-weight:700;">cv2.imdecode verified safe</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Storage Destination</strong></td>
+                    <td class="font-mono">backend/uploads/ (Tracked)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+          </div>
+        </section>
+
+
+        <!-- ====================================================================
+             TAB 5: WORKFLOW STEPPER & ABOUT
+             ==================================================================== -->
+        <section class="tab-panel" id="tab-workflow">
+          <div class="dashboard-card">
+            
+            <div class="dashboard-card-header">
+              <div>
+                <h3 class="card-heading">System Inspection Workflow</h3>
+                <p style="font-size:0.8rem; color:var(--text-muted); margin-top:0.2rem;">End-to-end processing pipeline from capture ingestion to quantified analysis</p>
+              </div>
+            </div>
+
+            <!-- Vertical Stepper -->
+            <div class="stepper-vertical">
+              
+              <div class="stepper-vertical-item active">
+                <div class="stepper-node">1</div>
+                <div class="stepper-content">
+                  <h4>Pavement Image Ingestion</h4>
+                  <p>Accepts user-uploaded road inspection photos via multipart/form-data with size & type validation.</p>
+                </div>
+              </div>
+
+              <div class="stepper-vertical-item" id="workflowStep2">
+                <div class="stepper-node">2</div>
+                <div class="stepper-content">
+                  <h4>OpenCV Decoding & Dimensionality Check</h4>
+                  <p>In-memory byte buffer validation using <code>cv2.imdecode</code>. Checks color channels and pixel geometry.</p>
+                </div>
+              </div>
+
+              <div class="stepper-vertical-item">
+                <div class="stepper-node">3</div>
+                <div class="stepper-content">
+                  <h4>Defect Segmentation & Detection</h4>
+                  <p>Identifies potholes, longitudinal fissures, and alligator cracking through deep feature extraction.</p>
+                </div>
+              </div>
+
+              <div class="stepper-vertical-item">
+                <div class="stepper-node">4</div>
+                <div class="stepper-content">
+                  <h4>RoadTwin-GAN Surface Reconstruction</h4>
+                  <p>Generative Adversarial Network synthesizes 3D surface elevation and photorealistic synthetic twins.</p>
+                </div>
+              </div>
+
+              <div class="stepper-vertical-item">
+                <div class="stepper-node">5</div>
+                <div class="stepper-content">
+                  <h4>Inspection Reporting & Analytics</h4>
+                  <p>Quantified distress logs, distribution charts, and road maintenance priority index.</p>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+        </section>
+
+      </main>
+
+    </div>
+
+  </div>
+
+  <script src="js/script.js"></script>
+</body>
+</html>
