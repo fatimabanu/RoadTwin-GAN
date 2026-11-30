@@ -39,7 +39,10 @@ def client(tmp_path: Path):
 def test_index_and_health(client) -> None:
     root_res = client.get("/")
     assert root_res.status_code == 200
-    assert root_res.get_json()["service"] == "RoadTwin-GAN Backend API"
+
+    api_res = client.get("/api")
+    assert api_res.status_code == 200
+    assert api_res.get_json()["service"] == "RoadTwin-GAN Backend API"
 
     health_res = client.get("/api/health")
     assert health_res.status_code == 200

@@ -27,6 +27,10 @@ ALLOWED_PLOTS = {
 ALLOWED_REPORT_STATUSES = {"Open", "Scheduled", "Resolved"}
 MAX_UPLOAD_BYTES = 8 * 1024 * 1024  # 8 MB
 
+FRONTEND_DIR = Path(__file__).resolve().parent / "frontend"
+if not FRONTEND_DIR.exists():
+    FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
+
 
 def _load_json_artifact(path: Path) -> dict | list | None:
     if not path.exists():
@@ -91,6 +95,8 @@ def create_app(
 
     @app.get("/")
     def index():
+        if FRONTEND_DIR.exists() and (FRONTEND_DIR / "index.html").exists():
+            return send_from_directory(FRONTEND_DIR, "index.html")
         return jsonify(
             {
                 "service": "RoadTwin-GAN Backend API",
@@ -98,6 +104,7 @@ def create_app(
                 "classes": list(CLASS_NAMES),
                 "endpoints": {
                     "health": "GET /api/health",
+                    "upload": "POST /api/upload",
                     "predict": "POST /api/predict",
                     "gan_generate": "POST /api/gan/generate",
                     "gan_samples": "GET /api/gan/samples",
@@ -109,6 +116,55 @@ def create_app(
                 },
             }
         )
+
+    @app.get("/api")
+    @app.get("/api/")
+    def api_index():
+        return jsonify(
+            {
+                "service": "RoadTwin-GAN Backend API",
+                "description": "GAN-Based Synthetic Road Damage Augmentation & Civic Monitoring API",
+                "classes": list(CLASS_NAMES),
+                "endpoints": {
+                    "health": "GET /api/health",
+                    "upload": "POST /api/upload",
+                    "predict": "POST /api/predict",
+                    "gan_generate": "POST /api/gan/generate",
+                    "gan_samples": "GET /api/gan/samples",
+                    "dataset_summary": "GET /api/dataset/summary",
+                    "evaluation": "GET /api/evaluation",
+                    "evaluation_plot": "GET /api/evaluation/plots/<filename>",
+                    "civic_reports": "GET, POST /api/civic-reports",
+                    "update_civic_report": "PATCH /api/civic-reports/<id>",
+                },
+            }
+        )
+
+    @app.get("/css/<path:filename>")
+    def serve_css(filename: str):
+        css_dir = FRONTEND_DIR / "css"
+        if css_dir.exists() and (css_dir / filename).is_file():
+            return send_from_directory(css_dir, filename, mimetype="text/css")
+        return jsonify({"error": "CSS file not found"}), 404
+
+    @app.get("/js/<path:filename>")
+    def serve_js(filename: str):
+        js_dir = FRONTEND_DIR / "js"
+        if js_dir.exists() and (js_dir / filename).is_file():
+            return send_from_directory(js_dir, filename, mimetype="application/javascript")
+        return jsonify({"error": "JS file not found"}), 404
+
+    @app.get("/<path:filename>")
+    def serve_static(filename: str):
+        if filename.startswith("api/"):
+            return jsonify({"error": "Endpoint not found."}), 404
+        if FRONTEND_DIR.exists():
+            target = FRONTEND_DIR / filename
+            if target.is_file():
+                return send_from_directory(FRONTEND_DIR, filename)
+            if (FRONTEND_DIR / "index.html").exists():
+                return send_from_directory(FRONTEND_DIR, "index.html")
+        return jsonify({"error": "Resource not found."}), 404
 
     @app.get("/api/health")
     def health():

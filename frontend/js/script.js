@@ -4,8 +4,10 @@
  * Handles View Navigation (Landing vs Dashboard), Tabs, Before/After Slider, and State Sync
  */
 
-// Configuration: Default Flask backend URL
-const BACKEND_BASE_URL = 'http://127.0.0.1:5000';
+// Configuration: Dynamic Flask backend URL (supports same-origin when served by Flask, or 127.0.0.1:5000 fallback)
+const BACKEND_BASE_URL = window.location.protocol.startsWith('http')
+  ? window.location.origin
+  : 'http://127.0.0.1:5000';
 
 // DOM Element References (All 22 Original IDs Preserved)
 const serverStatusBadge = document.getElementById('serverStatusBadge');
@@ -346,11 +348,37 @@ if (uploadBtn) {
           }
         }
 
-        // Update workflow stepper active state
-        const step2 = document.getElementById('workflowStep2');
-        if (step2) step2.classList.add('active');
-        const step3 = document.getElementById('workflowStep3');
-        if (step3) step3.classList.add('active');
+        // Store last detected damage type for variation regeneration
+        window.lastDetectedDamageType = dmgType;
+
+        // 4. Populate Image Details Tab (Tab 4) with Model & Civic Intelligence
+        const detailDamageClass = document.getElementById('detailDamageClass');
+        const detailConfidence = document.getElementById('detailConfidence');
+        const detailSurfaceMetrics = document.getElementById('detailSurfaceMetrics');
+        const detailRecommendation = document.getElementById('detailRecommendation');
+
+        if (detailDamageClass) {
+          detailDamageClass.textContent = `${dmgType.toUpperCase()} (${severity} Distress)`;
+        }
+        if (detailConfidence) {
+          detailConfidence.textContent = `${confPct}% (RoadDamageCNN Augmented)`;
+        }
+        if (detailSurfaceMetrics) {
+          const feats = pred.surface_features || {};
+          const sharp = feats.sharpness !== undefined ? Number(feats.sharpness).toFixed(1) : 'Normal';
+          const contrast = feats.contrast !== undefined ? Number(feats.contrast).toFixed(1) : 'Normal';
+          detailSurfaceMetrics.textContent = `Sharpness Score: ${sharp} | Contrast: ${contrast}`;
+        }
+        if (detailRecommendation && pred.recommendation) {
+          detailRecommendation.textContent = pred.recommendation;
+          detailRecommendation.style.color = severity === 'High' ? '#DC2626' : (severity === 'Moderate' ? '#D97706' : '#059669');
+        }
+
+        // 5. Update complete workflow stepper active state (Steps 1 - 5)
+        for (let s = 1; s <= 5; s++) {
+          const stepEl = document.getElementById(`workflowStep${s}`);
+          if (stepEl) stepEl.classList.add('active');
+        }
 
         console.info('Backend Response:', data);
       } else {
@@ -429,6 +457,25 @@ function resetAll() {
   if (detAnnotated) {
     detAnnotated.src = '';
     detAnnotated.style.display = 'none';
+  }
+
+  // Reset Tab 4 details
+  const detailDamageClass = document.getElementById('detailDamageClass');
+  const detailConfidence = document.getElementById('detailConfidence');
+  const detailSurfaceMetrics = document.getElementById('detailSurfaceMetrics');
+  const detailRecommendation = document.getElementById('detailRecommendation');
+  if (detailDamageClass) detailDamageClass.textContent = '--';
+  if (detailConfidence) detailConfidence.textContent = '--';
+  if (detailSurfaceMetrics) detailSurfaceMetrics.textContent = '--';
+  if (detailRecommendation) {
+    detailRecommendation.textContent = 'Upload an inspection photo on the Input tab to generate recommendations.';
+    detailRecommendation.style.color = 'var(--text-main)';
+  }
+
+  // Reset stepper steps 2-5
+  for (let s = 2; s <= 5; s++) {
+    const stepEl = document.getElementById(`workflowStep${s}`);
+    if (stepEl) stepEl.classList.remove('active');
   }
 }
 
@@ -555,9 +602,101 @@ function handleHashRoute() {
 
 window.addEventListener('hashchange', handleHashRoute);
 
+// ==========================================================================
+// 7. Interactive Feature Extensions (Variation Re-roll, Toggles, Plot Tabs)
+// ==========================================================================
+
+// 7a. Re-roll PyTorch cDCGAN Alternate Synthetic Twin
+const regenTwinBtn = document.getElementById('regenTwinBtn');
+if (regenTwinBtn) {
+  regenTwinBtn.addEventListener('click', async () => {
+    const dmgType = window.lastDetectedDamageType || 'pothole';
+    regenTwinBtn.disabled = true;
+    regenTwinBtn.textContent = '⏳ Synthesizing New Variation...';
+    try {
+      const seed = Math.floor(Math.random() * 999999);
+      const res = await fetch(`${BACKEND_BASE_URL}/api/gan/generate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ damage_type: dmgType, count: 1, seed: seed })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.images && data.images[0]) {
+          const ganImg = document.getElementById('ganSliderImg');
+          if (ganImg) {
+            ganImg.src = data.images[0].image_base64;
+            ganImg.style.display = 'block';
+          }
+          showAlert('success', `✨ Generated alternate PyTorch cDCGAN synthetic twin (Seed: ${seed})!`);
+        }
+      }
+    } catch (err) {
+      console.warn('Twin regen error:', err);
+    } finally {
+      regenTwinBtn.disabled = false;
+      regenTwinBtn.textContent = '🎲 Synthesize Alternate Twin Variation';
+    }
+  });
+}
+
+// 7b. Defect Detection Bounding Box & Mask Toggles
+const toggleBoxes = document.getElementById('toggleBoxes');
+const toggleMasks = document.getElementById('toggleMasks');
+
+function updateDetectionOverlay() {
+  const detAnnotated = document.getElementById('detectionAnnotatedImg');
+  const detRaw = document.getElementById('detectionRawImg');
+  if (!detAnnotated || !detRaw) return;
+  if (!detAnnotated.src && !detRaw.src) return;
+
+  if (toggleBoxes && !toggleBoxes.checked) {
+    detAnnotated.style.display = 'none';
+    detRaw.style.display = 'block';
+  } else {
+    detAnnotated.style.display = 'block';
+    detRaw.style.display = 'none';
+  }
+
+  if (toggleMasks) {
+    detAnnotated.style.filter = toggleMasks.checked ? 'drop-shadow(0 0 8px rgba(220, 38, 38, 0.45))' : 'none';
+  }
+}
+
+if (toggleBoxes) toggleBoxes.addEventListener('change', updateDetectionOverlay);
+if (toggleMasks) toggleMasks.addEventListener('change', updateDetectionOverlay);
+
+// 7c. Research Evaluation Plot Gallery Switcher
+document.querySelectorAll('.plot-tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.plot-tab-btn').forEach(b => {
+      b.classList.remove('active');
+      b.style.background = 'var(--surface-sunken)';
+      b.style.color = 'var(--text-main)';
+      b.style.borderColor = 'var(--border-strong)';
+    });
+    btn.classList.add('active');
+    btn.style.background = '#10B981';
+    btn.style.color = 'white';
+    btn.style.borderColor = '#10B981';
+
+    const plotFile = btn.dataset.plot;
+    const evalPlotImg = document.getElementById('evalPlotImg');
+    if (evalPlotImg && plotFile) {
+      evalPlotImg.src = `${BACKEND_BASE_URL}/api/evaluation/plots/${plotFile}`;
+    }
+  });
+});
+
 // Initial application load
 document.addEventListener('DOMContentLoaded', () => {
   checkBackendHealth();
   setInterval(checkBackendHealth, 15000);
   handleHashRoute();
+
+  // Set evaluation plot initial URL with dynamic base
+  const evalPlotImg = document.getElementById('evalPlotImg');
+  if (evalPlotImg) {
+    evalPlotImg.src = `${BACKEND_BASE_URL}/api/evaluation/plots/metrics_comparison.png`;
+  }
 });
