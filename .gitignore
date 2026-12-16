@@ -42,6 +42,9 @@ backend/data/synthetic/
 backend/data/*.db
 *.sqlite3
 
+# Large pretrained YOLO weights (auto-fetched from HuggingFace on startup if absent)
+backend/artifacts/models/*.pt
+
 # Jupyter
 .ipynb_checkpoints/
 

@@ -146,10 +146,13 @@ def analyze_road_image(
     raw_confidence = float(probs[pred_idx])
     prob_dict = {name: float(probs[idx]) for idx, name in enumerate(CLASS_NAMES)}
 
-    # Dual-Engine Hybrid Fusion: Cross-validates physical surface distress with deep CNN features
-    final_class, final_conf, boxes, affected_pct, annotated_bgr = locate_damage_regions(
+    # Multi-Head YOLO Ensemble + CV Semantic Guard Localization
+    final_class, final_conf, boxes, affected_pct, variants, _preview_bgr = locate_damage_regions(
         bgr_img, raw_class, raw_confidence, class_probs=prob_dict
     )
+
+    pothole_count = sum(1 for b in boxes if b.get("label") == "pothole")
+    crack_count = sum(1 for b in boxes if b.get("label") == "crack")
 
     severity = _compute_severity(final_class, final_conf, affected_pct)
     recommendation = RECOMMENDATIONS[final_class][severity]
@@ -172,9 +175,14 @@ def analyze_road_image(
         "class_probabilities": calibrated_probs,
         "severity": severity,
         "affected_area_pct": affected_pct,
+        "pothole_count": pothole_count,
+        "crack_count": crack_count,
+        "total_defects": len(boxes),
         "bounding_boxes": boxes,
         "surface_features": features,
         "recommendation": recommendation,
-        "annotated_image_base64": encode_image_base64(annotated_bgr),
+        "annotated_image_base64": encode_image_base64(variants["both"]),
+        "annotated_boxes_only_base64": encode_image_base64(variants["boxes_only"]),
+        "annotated_masks_only_base64": encode_image_base64(variants["masks_only"]),
         "inference_ms": elapsed_ms,
     }

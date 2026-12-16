@@ -1315,6 +1315,7 @@ button {
 
 /* Draggable Before / After Slider Viewport */
 .slider-comparison-box {
+  --split: 50%;
   position: relative;
   width: 100%;
   height: 380px;
@@ -1335,17 +1336,29 @@ button {
 }
 
 .slider-layer-after {
-  width: 50%;
-  border-right: 2px solid #FFC933;
+  width: 100%;
+  clip-path: inset(0 calc(100% - var(--split)) 0 0);
   z-index: 2;
   background: #171B20;
+}
+
+.slider-divider-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--split);
+  width: 2px;
+  background: #FFC933;
+  transform: translateX(-50%);
+  z-index: 9;
+  pointer-events: none;
 }
 
 .slider-handle {
   position: absolute;
   top: 50%;
-  right: -16px;
-  transform: translateY(-50%);
+  left: var(--split);
+  transform: translate(-50%, -50%);
   width: 32px;
   height: 32px;
   border-radius: 50%;
@@ -1358,6 +1371,7 @@ button {
   cursor: ew-resize;
   z-index: 10;
   font-size: 0.8rem;
+  pointer-events: none;
 }
 
 .slider-range-input {

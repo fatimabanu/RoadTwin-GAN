@@ -271,8 +271,8 @@
         </div>
 
         <div class="footer-status-box">
-          <span class="badge-pending">AI Models: Pending Integration</span>
-          <p style="font-size:0.8rem; color:#9CA3AF; margin-top:0.4rem;">Zero mock AI predictions displayed &bull; Verified OpenCV Processing</p>
+          <span class="badge-online" style="background:#10B981; color:white;">AI Models: Active &amp; Integrated</span>
+          <p style="font-size:0.8rem; color:#9CA3AF; margin-top:0.4rem;">YOLO11 + RoadDamageCNN + Structural cDCGAN Twin</p>
         </div>
       </div>
 
@@ -436,32 +436,33 @@
               </div>
 
               <!-- Slider Container -->
-              <div class="slider-comparison-box">
+              <div class="slider-comparison-box" id="sliderComparisonBox">
                 <!-- Bottom / Right Layer: Synthetic GAN Twin -->
                 <div class="slider-layer">
-                  <img id="ganSliderImg" src="" alt="Synthetic GAN Twin" style="width:100%; height:100%; object-fit:cover; display:none;">
+                  <img id="ganSliderImg" src="" alt="Synthetic GAN Twin" style="width:100%; height:100%; object-fit:contain; background:#171B20; display:none;">
                   <div id="twinPlaceholder" class="skeleton-shimmer" style="width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#FBBF24;">
                     <span style="font-size:2.5rem; margin-bottom:0.5rem;">🎨</span>
                     <p style="font-weight:700;">RoadTwin-GAN Synthetic Surface</p>
                     <span class="badge-online" id="twinBadge" style="margin-top:0.5rem; background:#3B82F6; color:white;">PyTorch cDCGAN Standby</span>
                   </div>
-                  <span class="slider-tag-pill slider-tag-right">Synthetic GAN Twin</span>
+                  <span class="slider-tag-pill slider-tag-right" id="twinTagLabel">Synthetic GAN Twin</span>
                 </div>
 
                 <!-- Top / Left Layer: Raw Road Photo -->
                 <div class="slider-layer slider-layer-after" id="sliderLayerAfter">
-                  <img id="rawSliderImg" src="" alt="Raw Capture" style="width:100%; height:100%; object-fit:cover; display:none;">
+                  <img id="rawSliderImg" src="" alt="Raw Capture" style="width:100%; height:100%; object-fit:contain; background:#171B20; display:none;">
                   <div id="emptyRawPlaceholder" style="width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#9CA3AF;">
                     <span style="font-size:2.5rem; margin-bottom:0.5rem;">🛣️</span>
                     <p style="font-weight:700;">Raw Inspection Photo</p>
                     <p style="font-size:0.8rem; color:#6B7280;">Upload an image on the left to populate</p>
                   </div>
                   <span class="slider-tag-pill slider-tag-left">Original Road Capture</span>
-                  
-                  <!-- Draggable Handle Button -->
-                  <div class="slider-handle" id="sliderHandle">
-                    <span>⇄</span>
-                  </div>
+                </div>
+
+                <!-- Vertical Divider & Draggable Handle -->
+                <div class="slider-divider-line"></div>
+                <div class="slider-handle" id="sliderHandle">
+                  <span>⇄</span>
                 </div>
 
                 <!-- Invisible Range Input for Dragging -->
@@ -489,10 +490,10 @@
             
             <div class="dashboard-card-header">
               <div>
-                <h3 class="card-heading">Defect Detection & Segmentation</h3>
-                <p style="font-size:0.8rem; color:var(--text-muted); margin-top:0.2rem;">YOLOv8 & Mask R-CNN pavement anomaly localization</p>
+                <h3 class="card-heading">Defect Detection &amp; Segmentation</h3>
+                <p style="font-size:0.8rem; color:var(--text-muted); margin-top:0.2rem;">YOLO Multi-Head Ensemble &amp; OpenCV pavement anomaly localization</p>
               </div>
-              <span class="badge-pending">Detection Models Pending</span>
+              <span class="badge-online" style="background:#10B981; color:white;">YOLO + OpenCV Active</span>
             </div>
 
             <!-- Gradient Stat Cards -->

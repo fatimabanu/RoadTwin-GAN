@@ -13,8 +13,14 @@ from flask_cors import CORS
 
 from config import ARTIFACTS_DIR, CLASS_NAMES, DB_PATH, ensure_directories
 from ml.detector import RoadDamageCNN, analyze_road_image, load_detector
-from ml.gan import RoadConditionalGenerator, generate_synthetic_images, load_gan_generator
+from ml.gan import (
+    RoadConditionalGenerator,
+    generate_synthetic_images,
+    load_gan_generator,
+    synthesize_road_digital_twin,
+)
 from ml.preprocessing import SUPPORTED_EXTENSIONS, decode_base64_image, decode_image_bytes, encode_image_base64
+from ml.yolo_detector import preload_yolo_ensemble
 from storage import CivicReportStore
 
 load_dotenv()
@@ -25,7 +31,7 @@ ALLOWED_PLOTS = {
     "gan_loss_curve.png",
 }
 ALLOWED_REPORT_STATUSES = {"Open", "Scheduled", "Resolved"}
-MAX_UPLOAD_BYTES = 8 * 1024 * 1024  # 8 MB
+MAX_UPLOAD_BYTES = 16 * 1024 * 1024  # 16 MB
 
 FRONTEND_DIR = Path(__file__).resolve().parent / "frontend"
 if not FRONTEND_DIR.exists():
@@ -92,6 +98,7 @@ def create_app(
         detector_models["baseline"] = load_detector(baseline_path)
     if augmented_path.exists():
         detector_models["augmented"] = load_detector(augmented_path)
+    yolo_status = preload_yolo_ensemble()
 
     @app.get("/")
     def index():
@@ -168,6 +175,7 @@ def create_app(
 
     @app.get("/api/health")
     def health():
+        yolo_active = any(yolo_status.values())
         return jsonify(
             {
                 "status": "ok",
@@ -175,13 +183,18 @@ def create_app(
                 "device": "cpu",
                 "classes": list(CLASS_NAMES),
                 "ai_status": {
-                    "gan_model": "Conditional DCGAN (Trained & Ready)" if gan_model else "Not Loaded",
-                    "detector": "RoadDamageCNN (Trained & Ready)" if "augmented" in detector_models else "Not Loaded",
+                    "gan_model": "Structural cDCGAN Twin (Ready)" if gan_model else "Not Loaded",
+                    "detector": (
+                        "YOLO11 + RoadDamageCNN Ensemble (Ready)"
+                        if yolo_active and "augmented" in detector_models
+                        else ("RoadDamageCNN (Trained & Ready)" if "augmented" in detector_models else "Not Loaded")
+                    ),
                 },
                 "models_loaded": {
                     "gan_generator": gan_model is not None,
                     "detector_baseline": "baseline" in detector_models,
                     "detector_augmented": "augmented" in detector_models,
+                    "yolo_ensemble": yolo_status,
                 },
             }
         )
@@ -203,8 +216,17 @@ def create_app(
         size_kb = round(len(raw_bytes) / 1024, 1)
 
         analysis = None
+        digital_twin = None
         if "augmented" in detector_models:
             analysis = analyze_road_image(bgr_img, detector_models["augmented"], model_type="augmented")
+            digital_twin = synthesize_road_digital_twin(
+                bgr_img=bgr_img,
+                bounding_boxes=analysis["bounding_boxes"],
+                damage_class=str(analysis["damage_type"]),
+                mode="structural",
+                generator=gan_model,
+                device="cpu",
+            )
 
         msg = (
             f"Road surface classified as {analysis['damage_type'].upper()} ({analysis['confidence']*100:.1f}%) "
@@ -230,6 +252,7 @@ def create_app(
                     "gan_augmented_model": "augmented" in detector_models,
                 },
                 "prediction": analysis,
+                "digital_twin": digital_twin,
             }
         )
 
@@ -289,9 +312,53 @@ def create_app(
         if gan_model is None:
             return jsonify({"error": "GAN generator is not loaded. Run training pipeline first."}), 503
 
+        if request.content_type and "multipart/form-data" in request.content_type:
+            file_storage = request.files.get("image") or request.files.get("file")
+            damage_type = str(request.form.get("damage_type", "pothole")).strip().lower()
+            mode = str(request.form.get("mode", "structural")).strip().lower()
+            seed_raw = request.form.get("seed")
+            boxes_raw = request.form.get("bounding_boxes")
+            boxes = json.loads(boxes_raw) if boxes_raw else None
+            try:
+                bgr_img = decode_image_bytes(file_storage.read()) if file_storage else None
+                seed = int(seed_raw) if seed_raw is not None else None
+            except (TypeError, ValueError) as exc:
+                return jsonify({"error": str(exc)}), 400
+            if bgr_img is not None:
+                twin = synthesize_road_digital_twin(
+                    bgr_img=bgr_img,
+                    bounding_boxes=boxes,
+                    damage_class=damage_type if damage_type in CLASS_NAMES else "normal",
+                    mode=mode,
+                    generator=gan_model,
+                    seed=seed,
+                    device="cpu",
+                )
+                return jsonify({"status": "ok", "damage_type": damage_type, "count": 1, "images": [twin]})
+
         payload = request.get_json(silent=True) or {}
         damage_type = str(payload.get("damage_type", "pothole")).strip().lower()
         seed_raw = payload.get("seed")
+        b64_img = payload.get("image_base64")
+        if b64_img:
+            try:
+                bgr_img = decode_base64_image(str(b64_img))
+                seed = int(seed_raw) if seed_raw is not None else None
+                mode = str(payload.get("mode", "structural")).strip().lower()
+                boxes = payload.get("bounding_boxes")
+                twin = synthesize_road_digital_twin(
+                    bgr_img=bgr_img,
+                    bounding_boxes=boxes if isinstance(boxes, list) else None,
+                    damage_class=damage_type if damage_type in CLASS_NAMES else "normal",
+                    mode=mode,
+                    generator=gan_model,
+                    seed=seed,
+                    device="cpu",
+                )
+                return jsonify({"status": "ok", "damage_type": damage_type, "count": 1, "images": [twin]})
+            except (TypeError, ValueError) as exc:
+                return jsonify({"error": str(exc)}), 400
+
         try:
             count = int(payload.get("count", 4))
             seed = int(seed_raw) if seed_raw is not None else None

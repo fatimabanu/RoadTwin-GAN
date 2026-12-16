@@ -224,9 +224,15 @@ if (uploadBtn) {
 
       if (response.ok && data.status === 'success') {
         const pred = data.prediction || {};
+        const boxes = pred.bounding_boxes || [];
         const dmgType = (pred.damage_type || 'normal').toLowerCase();
         const confPct = ((pred.confidence || 0) * 100).toFixed(1);
         const severity = pred.severity || 'None';
+
+        window.lastDetectedDamageType = dmgType;
+        window.lastBoundingBoxes = boxes;
+        window.lastPrediction = pred;
+        window.twinModeIndex = 0; // Reset variation cycle to structural
 
         showAlert(
           'success',
@@ -240,55 +246,52 @@ if (uploadBtn) {
         if (metaSize) metaSize.textContent = `${data.file_info.size_kb} KB`;
         if (metadataSection) metadataSection.style.display = 'block';
 
-        // 1. Synthesize real PyTorch GAN Digital Twin for Slider
-        try {
-          const ganRes = await fetch(`${BACKEND_BASE_URL}/api/gan/generate`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ damage_type: dmgType, count: 1 })
-          });
-          if (ganRes.ok) {
-            const ganData = await ganRes.json();
-            if (ganData.images && ganData.images[0]) {
-              const ganSliderImg = document.getElementById('ganSliderImg');
-              const twinPlaceholder = document.getElementById('twinPlaceholder');
-              const twinBanner = document.getElementById('twinWarningBanner');
-              const twinTitle = document.getElementById('twinWarningTitle');
-              const twinText = document.getElementById('twinWarningText');
-              const twinIcon = document.getElementById('twinWarningIcon');
+        // 1. Render crisp Pixel-Aligned Digital Twin directly from upload response
+        const applyDigitalTwin = (twinObj) => {
+          if (!twinObj || !twinObj.image_base64) return;
+          const ganSliderImg = document.getElementById('ganSliderImg');
+          const twinPlaceholder = document.getElementById('twinPlaceholder');
+          const twinBanner = document.getElementById('twinWarningBanner');
+          const twinTitle = document.getElementById('twinWarningTitle');
+          const twinText = document.getElementById('twinWarningText');
+          const twinIcon = document.getElementById('twinWarningIcon');
+          const twinTagLabel = document.getElementById('twinTagLabel');
 
-              if (ganSliderImg) {
-                ganSliderImg.src = ganData.images[0].image_base64;
-                ganSliderImg.style.display = 'block';
-              }
-              if (twinPlaceholder) twinPlaceholder.style.display = 'none';
-
-              if (twinBanner) {
-                twinBanner.style.borderColor = '#10B981';
-                twinBanner.style.background = 'rgba(16, 185, 129, 0.08)';
-              }
-              if (twinIcon) twinIcon.textContent = '✨';
-              if (twinTitle) {
-                twinTitle.textContent = `Digital Twin Active: ${dmgType.toUpperCase()}`;
-                twinTitle.style.color = '#059669';
-              }
-              if (twinText) {
-                twinText.textContent = `PyTorch cDCGAN synthesized matching road surface (${ganData.images[0].width}x${ganData.images[0].height}px). Drag slider to compare with original photo.`;
-              }
-            }
+          if (ganSliderImg) {
+            ganSliderImg.src = twinObj.image_base64;
+            ganSliderImg.style.display = 'block';
           }
-        } catch (ganErr) {
-          console.warn('GAN generation call:', ganErr);
+          if (twinPlaceholder) twinPlaceholder.style.display = 'none';
+          if (twinTagLabel) twinTagLabel.textContent = twinObj.mode_label || 'Synthetic GAN Twin';
+
+          if (twinBanner) {
+            twinBanner.style.borderColor = '#10B981';
+            twinBanner.style.background = 'rgba(16, 185, 129, 0.08)';
+          }
+          if (twinIcon) twinIcon.textContent = '✨';
+          if (twinTitle) {
+            twinTitle.textContent = `${twinObj.mode_label || 'Digital Twin Active'}: ${dmgType.toUpperCase()}`;
+            twinTitle.style.color = '#059669';
+          }
+          if (twinText) {
+            twinText.textContent = `Pixel-aligned Digital Twin synthesized at ${twinObj.width}x${twinObj.height}px. Drag slider to compare ground truth vs GAN output.`;
+          }
+        };
+
+        if (data.digital_twin) {
+          applyDigitalTwin(data.digital_twin);
         }
 
-        // 2. Populate Defect Detection tab with real OpenCV bounding boxes
-        const detAnnotated = document.getElementById('detectionAnnotatedImg');
-        const emptyDet = document.getElementById('emptyDetPlaceholder');
-        if (pred.annotated_image_base64 && detAnnotated) {
-          detAnnotated.src = pred.annotated_image_base64;
-          detAnnotated.style.display = 'block';
-          if (emptyDet) emptyDet.style.display = 'none';
-        }
+        // 2. Populate Defect Detection tab with accurate YOLO + OpenCV overlay
+        updateDetectionOverlay();
+
+        const potholeCount = pred.pothole_count !== undefined
+          ? pred.pothole_count
+          : boxes.filter(b => (b.label || '').toLowerCase() === 'pothole').length;
+        const crackCount = pred.crack_count !== undefined
+          ? pred.crack_count
+          : boxes.filter(b => (b.label || '').toLowerCase() === 'crack').length;
+        const totalDefects = pred.total_defects !== undefined ? pred.total_defects : boxes.length;
 
         const statPotholes = document.getElementById('statPotholes');
         const statCracks = document.getElementById('statCracks');
@@ -296,47 +299,58 @@ if (uploadBtn) {
         const badgePotholes = document.getElementById('badgePotholes');
         const badgeCracks = document.getElementById('badgeCracks');
         const badgeTotal = document.getElementById('badgeTotalDefects');
+        const subPotholes = document.getElementById('subPotholes');
+        const subCracks = document.getElementById('subCracks');
+        const subTotal = document.getElementById('subTotalDefects');
         const labelConfidence = document.getElementById('labelConfidence');
 
         if (labelConfidence) labelConfidence.textContent = `${confPct}%`;
 
-        if (dmgType === 'pothole') {
-          if (statPotholes) statPotholes.textContent = '1';
-          if (statCracks) statCracks.textContent = '0';
-          if (statTotal) statTotal.textContent = '1';
+        if (statPotholes) statPotholes.textContent = String(potholeCount);
+        if (statCracks) statCracks.textContent = String(crackCount);
+        if (statTotal) statTotal.textContent = String(totalDefects);
+
+        if (potholeCount > 0) {
           if (badgePotholes) { badgePotholes.textContent = `${severity} Hazard`; badgePotholes.className = 'badge-online'; }
-          if (badgeCracks) { badgeCracks.textContent = 'None'; badgeCracks.className = 'badge-pending'; }
-          if (badgeTotal) { badgeTotal.textContent = '1 Distress'; badgeTotal.className = 'badge-online'; }
-        } else if (dmgType === 'crack') {
-          if (statPotholes) statPotholes.textContent = '0';
-          if (statCracks) statCracks.textContent = '1';
-          if (statTotal) statTotal.textContent = '1';
-          if (badgePotholes) { badgePotholes.textContent = 'None'; badgePotholes.className = 'badge-pending'; }
-          if (badgeCracks) { badgeCracks.textContent = `${severity} Pavement`; badgeCracks.className = 'badge-online'; }
-          if (badgeTotal) { badgeTotal.textContent = '1 Distress'; badgeTotal.className = 'badge-online'; }
+          if (subPotholes) subPotholes.textContent = `${potholeCount} localized pothole cavity region${potholeCount > 1 ? 's' : ''}`;
         } else {
-          if (statPotholes) statPotholes.textContent = '0';
-          if (statCracks) statCracks.textContent = '0';
-          if (statTotal) statTotal.textContent = '0';
-          if (badgePotholes) { badgePotholes.textContent = 'Clear'; badgePotholes.className = 'badge-pending'; }
-          if (badgeCracks) { badgeCracks.textContent = 'Clear'; badgeCracks.className = 'badge-pending'; }
-          if (badgeTotal) { badgeTotal.textContent = '0 Distress'; badgeTotal.className = 'badge-pending'; }
+          if (badgePotholes) { badgePotholes.textContent = 'None'; badgePotholes.className = 'badge-pending'; }
+          if (subPotholes) subPotholes.textContent = 'No pothole cavities detected';
         }
 
-        // 3. Populate Defect Table with real coordinates & severity
+        if (crackCount > 0) {
+          if (badgeCracks) { badgeCracks.textContent = `${severity} Distress`; badgeCracks.className = 'badge-online'; }
+          if (subCracks) subCracks.textContent = `${crackCount} structural crack region${crackCount > 1 ? 's' : ''}`;
+        } else {
+          if (badgeCracks) { badgeCracks.textContent = 'None'; badgeCracks.className = 'badge-pending'; }
+          if (subCracks) subCracks.textContent = 'No structural pavement cracks detected';
+        }
+
+        if (totalDefects > 0) {
+          if (badgeTotal) { badgeTotal.textContent = `${totalDefects} Distress`; badgeTotal.className = 'badge-online'; }
+          if (subTotal) subTotal.textContent = `${pred.affected_area_pct || 0}% surface area affected`;
+        } else {
+          if (badgeTotal) { badgeTotal.textContent = '0 Distress'; badgeTotal.className = 'badge-pending'; }
+          if (subTotal) subTotal.textContent = 'Road surface intact (normal)';
+        }
+
+        // 3. Populate Defect Table with real coordinates & per-box confidence
         const defectTableBody = document.getElementById('defectTableBody');
         if (defectTableBody) {
-          const boxes = pred.bounding_boxes || [];
           if (boxes.length > 0) {
-            defectTableBody.innerHTML = boxes.map(b => `
+            defectTableBody.innerHTML = boxes.map(b => {
+              const boxConf = b.confidence !== undefined ? `${(Number(b.confidence) * 100).toFixed(1)}%` : `${confPct}%`;
+              const boxSev = (b.confidence >= 0.65 || (b.area_pct || 0) >= 6.0) ? 'High' : severity;
+              return `
               <tr>
                 <td class="font-mono">#DEF-${b.id}</td>
                 <td><strong style="text-transform:capitalize;">${b.label || dmgType}</strong></td>
-                <td class="font-mono">${confPct}%</td>
+                <td class="font-mono">${boxConf}</td>
                 <td class="font-mono">[x:${b.x}, y:${b.y}, w:${b.width}, h:${b.height}]</td>
-                <td><span class="badge-online" style="background:${severity === 'High' ? '#DC2626' : '#D97706'}; color:white; font-size:0.75rem; padding:2px 8px; border-radius:4px;">${severity}</span></td>
+                <td><span class="badge-online" style="background:${boxSev === 'High' ? '#DC2626' : '#D97706'}; color:white; font-size:0.75rem; padding:2px 8px; border-radius:4px;">${boxSev}</span></td>
               </tr>
-            `).join('');
+            `;
+            }).join('');
           } else {
             defectTableBody.innerHTML = `
               <tr>
@@ -348,9 +362,6 @@ if (uploadBtn) {
           }
         }
 
-        // Store last detected damage type for variation regeneration
-        window.lastDetectedDamageType = dmgType;
-
         // 4. Populate Image Details Tab (Tab 4) with Model & Civic Intelligence
         const detailDamageClass = document.getElementById('detailDamageClass');
         const detailConfidence = document.getElementById('detailConfidence');
@@ -361,12 +372,12 @@ if (uploadBtn) {
           detailDamageClass.textContent = `${dmgType.toUpperCase()} (${severity} Distress)`;
         }
         if (detailConfidence) {
-          detailConfidence.textContent = `${confPct}% (RoadDamageCNN Augmented)`;
+          detailConfidence.textContent = `${confPct}% (YOLO11 + RoadDamageCNN Ensemble)`;
         }
         if (detailSurfaceMetrics) {
           const feats = pred.surface_features || {};
-          const sharp = feats.sharpness !== undefined ? Number(feats.sharpness).toFixed(1) : 'Normal';
-          const contrast = feats.contrast !== undefined ? Number(feats.contrast).toFixed(1) : 'Normal';
+          const sharp = feats.sharpness !== undefined ? Number(feats.sharpness).toFixed(1) : '--';
+          const contrast = feats.contrast !== undefined ? Number(feats.contrast).toFixed(1) : '--';
           detailSurfaceMetrics.textContent = `Sharpness Score: ${sharp} | Contrast: ${contrast}`;
         }
         if (detailRecommendation && pred.recommendation) {
@@ -406,12 +417,16 @@ if (resetBtn) {
 
 function resetAll() {
   selectedFile = null;
+  window.lastPrediction = null;
+  window.lastBoundingBoxes = [];
   if (fileInput) fileInput.value = '';
   if (imagePreview) imagePreview.src = '';
   if (dropZonePrompt) dropZonePrompt.style.display = 'block';
   if (previewContainer) previewContainer.style.display = 'none';
   if (uploadBtn) uploadBtn.disabled = true;
   if (metadataSection) metadataSection.style.display = 'none';
+  if (sliderComparisonBox) sliderComparisonBox.style.setProperty('--split', '50%');
+  if (sliderRange) sliderRange.value = '50';
   hideAlert();
 
   // Reset slider views
@@ -484,7 +499,7 @@ function setLoadingState(isLoading) {
     if (uploadBtn) {
       uploadBtn.disabled = true;
       const textSpan = uploadBtn.querySelector('.btn-text');
-      if (textSpan) textSpan.textContent = 'Validating (OpenCV)...';
+      if (textSpan) textSpan.textContent = 'Running AI Inspection...';
     }
     if (btnSpinner) btnSpinner.style.display = 'inline-block';
     if (dropZone) dropZone.classList.add('is-scanning');
@@ -515,10 +530,11 @@ function hideAlert() {
 // 5. Before / After Slider Interaction
 // ==========================================================================
 
-if (sliderRange && sliderLayerAfter) {
+const sliderComparisonBox = document.getElementById('sliderComparisonBox');
+if (sliderRange && sliderComparisonBox) {
   sliderRange.addEventListener('input', (e) => {
     const val = e.target.value;
-    sliderLayerAfter.style.width = `${val}%`;
+    sliderComparisonBox.style.setProperty('--split', `${val}%`);
   });
 }
 
@@ -606,29 +622,51 @@ window.addEventListener('hashchange', handleHashRoute);
 // 7. Interactive Feature Extensions (Variation Re-roll, Toggles, Plot Tabs)
 // ==========================================================================
 
-// 7a. Re-roll PyTorch cDCGAN Alternate Synthetic Twin
+// 7a. Cycle Pixel-Aligned Digital Twin Modes (Repaired -> Elevation -> Structural)
 const regenTwinBtn = document.getElementById('regenTwinBtn');
+const twinModes = ['repaired', 'elevation', 'structural'];
 if (regenTwinBtn) {
   regenTwinBtn.addEventListener('click', async () => {
     const dmgType = window.lastDetectedDamageType || 'pothole';
+    window.twinModeIndex = ((window.twinModeIndex || 0) + 1) % twinModes.length;
+    const nextMode = twinModes[window.twinModeIndex];
+
     regenTwinBtn.disabled = true;
-    regenTwinBtn.textContent = '⏳ Synthesizing New Variation...';
+    regenTwinBtn.textContent = `⏳ Rendering ${nextMode.toUpperCase()} Twin...`;
     try {
       const seed = Math.floor(Math.random() * 999999);
-      const res = await fetch(`${BACKEND_BASE_URL}/api/gan/generate`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ damage_type: dmgType, count: 1, seed: seed })
-      });
+      let res;
+      if (selectedFile) {
+        const fd = new FormData();
+        fd.append('image', selectedFile);
+        fd.append('damage_type', dmgType);
+        fd.append('mode', nextMode);
+        fd.append('seed', String(seed));
+        fd.append('bounding_boxes', JSON.stringify(window.lastBoundingBoxes || []));
+        res = await fetch(`${BACKEND_BASE_URL}/api/gan/generate`, { method: 'POST', body: fd });
+      } else {
+        res = await fetch(`${BACKEND_BASE_URL}/api/gan/generate`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ damage_type: dmgType, count: 1, seed: seed })
+        });
+      }
       if (res.ok) {
         const data = await res.json();
         if (data.images && data.images[0]) {
+          const twinObj = data.images[0];
           const ganImg = document.getElementById('ganSliderImg');
+          const twinTitle = document.getElementById('twinWarningTitle');
+          const twinText = document.getElementById('twinWarningText');
+          const twinTagLabel = document.getElementById('twinTagLabel');
           if (ganImg) {
-            ganImg.src = data.images[0].image_base64;
+            ganImg.src = twinObj.image_base64;
             ganImg.style.display = 'block';
           }
-          showAlert('success', `✨ Generated alternate PyTorch cDCGAN synthetic twin (Seed: ${seed})!`);
+          if (twinTagLabel && twinObj.mode_label) twinTagLabel.textContent = twinObj.mode_label;
+          if (twinTitle && twinObj.mode_label) twinTitle.textContent = `${twinObj.mode_label}: ${dmgType.toUpperCase()}`;
+          if (twinText) twinText.textContent = `Switched to ${twinObj.mode_label || 'Synthetic Twin'} (${twinObj.width}x${twinObj.height}px).`;
+          showAlert('success', `✨ Rendered ${twinObj.mode_label || nextMode} variation!`);
         }
       }
     } catch (err) {
@@ -647,20 +685,28 @@ const toggleMasks = document.getElementById('toggleMasks');
 function updateDetectionOverlay() {
   const detAnnotated = document.getElementById('detectionAnnotatedImg');
   const detRaw = document.getElementById('detectionRawImg');
-  if (!detAnnotated || !detRaw) return;
-  if (!detAnnotated.src && !detRaw.src) return;
+  const emptyDet = document.getElementById('emptyDetPlaceholder');
+  const pred = window.lastPrediction;
+  if (!detAnnotated || !detRaw || !pred) return;
 
-  if (toggleBoxes && !toggleBoxes.checked) {
+  const showBoxes = toggleBoxes ? toggleBoxes.checked : true;
+  const showMasks = toggleMasks ? toggleMasks.checked : true;
+
+  if (!showBoxes && !showMasks) {
     detAnnotated.style.display = 'none';
     detRaw.style.display = 'block';
   } else {
+    let chosenSrc = pred.annotated_image_base64;
+    if (showBoxes && !showMasks && pred.annotated_boxes_only_base64) {
+      chosenSrc = pred.annotated_boxes_only_base64;
+    } else if (!showBoxes && showMasks && pred.annotated_masks_only_base64) {
+      chosenSrc = pred.annotated_masks_only_base64;
+    }
+    if (chosenSrc) detAnnotated.src = chosenSrc;
     detAnnotated.style.display = 'block';
     detRaw.style.display = 'none';
   }
-
-  if (toggleMasks) {
-    detAnnotated.style.filter = toggleMasks.checked ? 'drop-shadow(0 0 8px rgba(220, 38, 38, 0.45))' : 'none';
-  }
+  if (emptyDet) emptyDet.style.display = 'none';
 }
 
 if (toggleBoxes) toggleBoxes.addEventListener('change', updateDetectionOverlay);
