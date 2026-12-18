@@ -17,13 +17,22 @@ import subprocess
 ROOT_DIR = Path(__file__).resolve().parent
 BACKEND_DIR = ROOT_DIR / "backend"
 
-# Determine python executable (prefer backend/.venv if present)
+# Determine python executable (prefer backend/.venv, root .venv, or root venv if present)
 if sys.platform == "win32":
-    venv_python = BACKEND_DIR / ".venv" / "Scripts" / "python.exe"
+    candidates = [
+        BACKEND_DIR / ".venv" / "Scripts" / "python.exe",
+        ROOT_DIR / ".venv" / "Scripts" / "python.exe",
+        ROOT_DIR / "venv" / "Scripts" / "python.exe",
+    ]
 else:
-    venv_python = BACKEND_DIR / ".venv" / "bin" / "python"
+    candidates = [
+        BACKEND_DIR / ".venv" / "bin" / "python",
+        ROOT_DIR / ".venv" / "bin" / "python",
+        ROOT_DIR / "venv" / "bin" / "python",
+    ]
 
-PYTHON_EXE = str(venv_python) if venv_python.exists() else sys.executable
+venv_python = next((p for p in candidates if p.exists()), None)
+PYTHON_EXE = str(venv_python) if venv_python is not None else sys.executable
 APP_SCRIPT = str(BACKEND_DIR / "app.py")
 PORT = os.getenv("PORT", "5000")
 URL = f"http://127.0.0.1:{PORT}"

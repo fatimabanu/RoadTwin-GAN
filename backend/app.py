@@ -472,7 +472,7 @@ def create_app(
 
     @app.errorhandler(413)
     def handle_413(_err):
-        return jsonify({"error": "Uploaded image exceeds 8 MB size limit."}), 413
+        return jsonify({"error": "Uploaded image exceeds 16 MB size limit."}), 413
 
     return app
 

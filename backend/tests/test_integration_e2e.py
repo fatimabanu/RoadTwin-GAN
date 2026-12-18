@@ -6,8 +6,14 @@ Tests all frontend-serving routes, static assets, and backend REST APIs.
 from __future__ import annotations
 
 import io
+import sys
 from pathlib import Path
 import pytest
+
+BACKEND_DIR = Path(__file__).resolve().parent.parent
+if str(BACKEND_DIR) not in sys.path:
+    sys.path.insert(0, str(BACKEND_DIR))
+
 from app import create_app
 from config import ARTIFACTS_DIR, DB_PATH
 
